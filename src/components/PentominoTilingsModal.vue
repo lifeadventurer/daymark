@@ -109,7 +109,7 @@ function trapFocus(event: KeyboardEvent) {
               :width="tiling.width - 0.04"
               :height="tiling.height - 0.04"
               fill="none"
-              stroke="#b7c5b9"
+              stroke="var(--line-strong)"
               stroke-width="0.06"
             />
           </svg>

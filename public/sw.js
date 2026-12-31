@@ -1,4 +1,4 @@
-const CACHE_VERSION = "daymark-v1";
+const CACHE_VERSION = "daymark-v2";
 const PRECACHE_NAME = `${CACHE_VERSION}-precache`;
 const RUNTIME_NAME = `${CACHE_VERSION}-runtime`;
 const APP_SCOPE = new URL("./", self.registration.scope);
