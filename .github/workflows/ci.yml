@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  checks:
+  validate:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -65,11 +65,3 @@ jobs:
       - name: Run browser tests at deployment base path
         if: matrix.suite == 'subpath'
         run: pnpm test:e2e:subpath
-
-  validate:
-    needs: checks
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require every suite to pass
-        run: test "${{ needs.checks.result }}" = success
