@@ -244,10 +244,11 @@ test("registers the scoped service worker and precaches the app shell", async ({
 }) => {
   await page.goto("./");
 
-  const serviceWorker = await page.evaluate(async () => {
+  const expectedPrecache = "daymark-v2-precache";
+  const serviceWorker = await page.evaluate(async (precacheName) => {
     const registration = await navigator.serviceWorker.ready;
     const cacheNames = await caches.keys();
-    const precache = await caches.open("daymark-v1-precache");
+    const precache = await caches.open(precacheName);
 
     return {
       scope: registration.scope,
@@ -255,16 +256,20 @@ test("registers the scoped service worker and precaches the app shell", async ({
       cacheNames,
       precacheUrls: (await precache.keys()).map((request) => request.url),
     };
-  });
+  }, expectedPrecache);
   const appBaseUrl = new URL(page.url());
 
   expect(serviceWorker.scope).toBe(appBaseUrl.toString());
   expect(serviceWorker.scriptUrl).toBe(new URL("sw.js", appBaseUrl).toString());
-  expect(serviceWorker.cacheNames).toContain("daymark-v1-precache");
+  expect(serviceWorker.cacheNames).toContain(expectedPrecache);
   expect(serviceWorker.precacheUrls).toEqual(
     expect.arrayContaining([
       appBaseUrl.toString(),
       new URL("index.html", appBaseUrl).toString(),
+      new URL("manifest.webmanifest", appBaseUrl).toString(),
+      new URL("favicon.svg", appBaseUrl).toString(),
+      new URL("pwa-192.png", appBaseUrl).toString(),
+      new URL("pwa-512.png", appBaseUrl).toString(),
     ]),
   );
 });
