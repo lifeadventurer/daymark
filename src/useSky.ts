@@ -1,18 +1,20 @@
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { skyAt, type Hemisphere } from "./utils/sky";
+import { skyAt, type Hemisphere, type SkyPreview } from "./utils/sky";
 
 const preferenceKey = "daymark:hemisphere";
 
 export function useSky() {
   const hemisphere = ref<Hemisphere>("north");
+  const preview = ref<SkyPreview>({ season: "auto", phase: "auto" });
   let timer: number;
+  let night = false;
 
   function refresh() {
     const root = document.documentElement;
     const {
       colors: [sky, air, horizon, glow],
       nightAmount,
-    } = skyAt(new Date(), hemisphere.value);
+    } = skyAt(new Date(), hemisphere.value, preview.value);
     root.style.setProperty("--sky", sky);
     root.style.setProperty("--air", air);
     root.style.setProperty("--horizon", horizon);
@@ -27,7 +29,8 @@ export function useSky() {
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", sky);
 
-    const night = nightAmount >= 0.5;
+    // A second preview can arrive before the transition callback runs.
+    night = nightAmount >= 0.5;
     if (root.hasAttribute("data-night") === night) return;
     const apply = () => {
       root.toggleAttribute("data-night", night);
@@ -57,8 +60,8 @@ export function useSky() {
     window.addEventListener("pageshow", refresh);
   });
 
+  watch([hemisphere, preview], refresh);
   watch(hemisphere, (value) => {
-    refresh();
     try {
       localStorage.setItem(preferenceKey, value);
     } catch {
@@ -71,5 +74,5 @@ export function useSky() {
     document.removeEventListener("visibilitychange", refresh);
     window.removeEventListener("pageshow", refresh);
   });
-  return hemisphere;
+  return { hemisphere, preview };
 }

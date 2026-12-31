@@ -84,6 +84,9 @@ body {
   min-height: 100vh;
   isolation: isolate;
   position: relative;
+}
+body,
+.sky-preview__landscape {
   background:
     linear-gradient(var(--veil), var(--veil)),
     radial-gradient(ellipse 66% 48% at 75% 103%, var(--glow), transparent),
@@ -91,14 +94,17 @@ body {
 }
 body::before,
 body::after,
-#app::before {
+#app::before,
+.sky-preview__landscape::before,
+.sky-preview__landscape::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
-body::before {
+body::before,
+.sky-preview__landscape::before {
   background: url("./horizon.svg") no-repeat bottom / 100% min(22vh, 17vw);
   opacity: var(--landscape);
 }
@@ -106,7 +112,8 @@ body::after {
   background: url("./grain.svg");
   opacity: 0.055;
 }
-#app::before {
+#app::before,
+.sky-preview__landscape::after {
   background: url("./stars.svg");
   mask-image: linear-gradient(black, transparent 58%);
   opacity: max(0, calc(var(--night) * 1.1 - 0.55));
@@ -153,6 +160,20 @@ button {
 .date-picker {
   display: flex;
   align-items: center;
+}
+.settings-button--preview {
+  position: relative;
+}
+.settings-button--preview::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
 }
 .topbar {
   justify-content: space-between;
@@ -956,6 +977,88 @@ body:has(.modal) {
 .settings-modal__description {
   margin-bottom: 14px;
 }
+.sky-preview__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sky-preview__header button {
+  min-height: 36px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.sky-preview__header button:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+  cursor: default;
+}
+.sky-preview__landscape {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  margin-top: 8px;
+  height: clamp(96px, 17svh, 144px);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sky-preview__landscape::before {
+  background-size: 100% 46%;
+}
+.sky-preview__landscape::after {
+  background-size: 270px auto;
+}
+.sky-options {
+  min-width: 0;
+  margin-top: 16px;
+}
+.sky-options > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 11px;
+  background: var(--paper);
+  padding: 3px;
+}
+.sky-options legend {
+  margin-bottom: 5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.sky-options label {
+  position: relative;
+  cursor: pointer;
+  min-width: 0;
+}
+.sky-options input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.sky-options span {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  border-radius: 9px;
+  font-size: clamp(11px, 3.3vw, 14px);
+  font-weight: 500;
+}
+.sky-options label:hover span {
+  background: var(--accent-light);
+}
+.sky-options input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.sky-options input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sky-options + p {
+  color: var(--muted);
+  font-size: 13px;
+}
 .season-setting {
   display: flex;
   align-items: center;
@@ -972,6 +1075,22 @@ body:has(.modal) {
   border-radius: 9px;
   background: var(--paper);
   padding: 8px;
+}
+@media (max-height: 660px) {
+  #settings-panel-sky,
+  .sky-options,
+  .season-setting {
+    margin-top: 10px;
+  }
+  .sky-preview__landscape {
+    height: 72px;
+  }
+  .season-setting {
+    padding-top: 10px;
+  }
+  .season-setting select {
+    padding-inline: 4px;
+  }
 }
 .settings-modal__list {
   display: grid;

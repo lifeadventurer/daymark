@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { skyAt } from "./sky";
+import { skyAt, type SkyPreview } from "./sky";
 
 const at = (hour: number, minute = 0) =>
   skyAt(new Date(2026, 0, 1, hour, minute));
@@ -33,6 +33,30 @@ describe("local sky", () => {
       });
       expect(new Set(colors).size).toBe(4);
     }
+  });
+
+  it("previews all sixteen skies independently of the local date and hemisphere", () => {
+    const seasons = ["winter", "spring", "summer", "autumn"] as const;
+    const phases = ["night", "sunrise", "day", "sunset"] as const;
+    const now = new Date(2026, 5, 14, 9, 15);
+    seasons.forEach((season, i) => {
+      phases.forEach((phase, j) => {
+        const peak = new Date(2026, i * 3, 15, [0, 7, 12, 18][j]);
+        expect(skyAt(now, "south", { season, phase })).toEqual(skyAt(peak));
+      });
+    });
+  });
+
+  it("preserves automatic blending for whichever setting is left on auto", () => {
+    const now = new Date(2026, 4, 15, 20, 15);
+    const auto: SkyPreview = { season: "auto", phase: "auto" };
+    expect(skyAt(now, "south", auto)).toEqual(skyAt(now, "south"));
+    expect(skyAt(now, "south", { ...auto, season: "summer" })).toEqual(
+      skyAt(new Date(2026, 6, 15, 20, 15)),
+    );
+    expect(skyAt(now, "south", { ...auto, phase: "sunset" })).toEqual(
+      skyAt(new Date(2026, 4, 15, 18), "south"),
+    );
   });
 
   it("changes every color by at most one shade per channel per minute", () => {

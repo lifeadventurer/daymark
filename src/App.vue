@@ -113,7 +113,7 @@ const solutionRevealError = ref(false);
 const records = ref(loadRecordStore());
 const pieceOrientations = ref<Record<string, number>>({});
 const handledOrientationShortcuts = new Set<string>();
-type SettingsTab = "general" | "shortcuts";
+type SettingsTab = "general" | "sky" | "shortcuts";
 const settingsOpen = ref(false);
 const settingsTab = ref<SettingsTab>("general");
 const settingsReturnFocus = ref<HTMLElement | null>(null);
@@ -857,7 +857,9 @@ function isShortcutsShortcut(event: KeyboardEvent): boolean {
   return event.code === "Slash" && (event.metaKey || event.ctrlKey);
 }
 
-function openSettings(tab: SettingsTab = "general") {
+function openSettings(
+  tab: SettingsTab = previewingSky.value ? "sky" : "general",
+) {
   if (settingsOpen.value) return;
   settingsTab.value = tab;
   settingsReturnFocus.value =
@@ -1152,7 +1154,10 @@ function loadPuzzleForDate(
 
 loadPuzzleForDate(dateContext.value.isoDate);
 
-const hemisphere = useSky();
+const { hemisphere, preview } = useSky();
+const previewingSky = computed(
+  () => preview.value.season !== "auto" || preview.value.phase !== "auto",
+);
 
 onMounted(() => {
   window.addEventListener("keydown", handleGlobalKeydown, true);
@@ -1216,6 +1221,8 @@ onBeforeUnmount(() => {
         </button>
         <button
           class="settings-button"
+          :class="{ 'settings-button--preview': previewingSky }"
+          :title="previewingSky ? 'Sky preview active' : undefined"
           type="button"
           aria-label="Open settings"
           aria-haspopup="dialog"
@@ -1415,6 +1422,7 @@ onBeforeUnmount(() => {
     <SettingsModal
       v-if="settingsOpen"
       v-model:hemisphere="hemisphere"
+      v-model:preview="preview"
       :initial-tab="settingsTab"
       @close="closeSettings"
     >

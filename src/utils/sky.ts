@@ -27,7 +27,13 @@ const autumn: Season = {
   sunset: ["#c2bdca", "#e1d2d1", "#f3d9c3", "#ffad7c"],
   night: ["#191b2b", "#262c40", "#464456", "#b08782"],
 };
-const seasons = [winter, spring, summer, autumn];
+const palettes = { winter, spring, summer, autumn };
+const seasons = Object.values(palettes);
+
+export interface SkyPreview {
+  season: keyof typeof palettes | "auto";
+  phase: Phase | "auto";
+}
 
 // Local time. The long fades keep even the deepest blues gradual.
 const schedule: { hour: number; phase: Phase }[] = [
@@ -59,7 +65,11 @@ function blend(from: Palette, to: Palette, progress: number): Palette {
   ];
 }
 
-export function skyAt(date: Date, hemisphere: Hemisphere = "north") {
+export function skyAt(
+  date: Date,
+  hemisphere: Hemisphere = "north",
+  preview: SkyPreview = { season: "auto", phase: "auto" },
+) {
   // Center each season on January, April, July or October. Blend through
   // the intervening months, including December into January.
   const month = (date.getMonth() + (hemisphere === "south" ? 6 : 0)) % 12;
@@ -72,7 +82,16 @@ export function skyAt(date: Date, hemisphere: Hemisphere = "north") {
     ((month % 3) + (date.getDate() - 1) / days - 1) / 2,
   );
   const palette = (phase: Phase) =>
-    blend(season[phase], following[phase], weight);
+    preview.season === "auto"
+      ? blend(season[phase], following[phase], weight)
+      : palettes[preview.season][phase];
+
+  if (preview.phase !== "auto") {
+    return {
+      colors: palette(preview.phase),
+      nightAmount: preview.phase === "night" ? 1 : 0,
+    };
+  }
 
   const hour = date.getHours() + date.getMinutes() / 60;
   const next = schedule.findIndex((stop) => hour < stop.hour);

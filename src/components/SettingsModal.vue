@@ -1,9 +1,25 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import type { Hemisphere } from "../utils/sky";
+import type { Hemisphere, SkyPreview } from "../utils/sky";
 
 const hemisphere = defineModel<Hemisphere>("hemisphere", { required: true });
-type SettingsTab = "general" | "shortcuts";
+const preview = defineModel<SkyPreview>("preview", { required: true });
+type SettingsTab = "general" | "sky" | "shortcuts";
+
+const seasons = {
+  auto: "Auto",
+  spring: "Spring",
+  summer: "Summer",
+  autumn: "Autumn",
+  winter: "Winter",
+} satisfies Record<SkyPreview["season"], string>;
+const phases = {
+  auto: "Auto",
+  sunrise: "Sunrise",
+  day: "Daytime",
+  sunset: "Sunset",
+  night: "Night",
+} satisfies Record<SkyPreview["phase"], string>;
 
 const props = withDefaults(
   defineProps<{
@@ -94,12 +110,7 @@ function trapFocus(event: KeyboardEvent) {
         </button>
       </header>
 
-      <div
-        v-if="showShortcutsTab"
-        class="settings-modal__tabs"
-        role="tablist"
-        aria-label="Settings"
-      >
+      <div class="settings-modal__tabs" role="tablist" aria-label="Settings">
         <button
           id="settings-tab-general"
           class="settings-modal__tab"
@@ -112,15 +123,28 @@ function trapFocus(event: KeyboardEvent) {
           General
         </button>
         <button
+          id="settings-tab-sky"
+          class="settings-modal__tab"
+          type="button"
+          role="tab"
+          aria-controls="settings-panel-sky"
+          :aria-selected="activeTab === 'sky'"
+          @click="activeTab = 'sky'"
+        >
+          Sky
+        </button>
+        <button
+          v-if="showShortcutsTab"
           id="settings-tab-shortcuts"
           class="settings-modal__tab"
           type="button"
           role="tab"
+          aria-label="Keyboard shortcuts"
           aria-controls="settings-panel-shortcuts"
           :aria-selected="activeTab === 'shortcuts'"
           @click="activeTab = 'shortcuts'"
         >
-          Keyboard shortcuts
+          Shortcuts
         </button>
       </div>
 
@@ -128,8 +152,8 @@ function trapFocus(event: KeyboardEvent) {
         v-if="activeTab === 'general'"
         id="settings-panel-general"
         class="settings-modal__content"
-        :role="showShortcutsTab ? 'tabpanel' : undefined"
-        :aria-labelledby="showShortcutsTab ? 'settings-tab-general' : undefined"
+        role="tabpanel"
+        aria-labelledby="settings-tab-general"
         tabindex="0"
       >
         <h3>How to play</h3>
@@ -147,14 +171,64 @@ function trapFocus(event: KeyboardEvent) {
           Daymark saves your progress on this device for each date and
           difficulty.
         </p>
+        <slot />
+      </div>
+
+      <div
+        v-else-if="activeTab === 'sky'"
+        id="settings-panel-sky"
+        class="settings-modal__content"
+        role="tabpanel"
+        aria-labelledby="settings-tab-sky"
+        tabindex="0"
+      >
+        <div class="sky-preview__header">
+          <h3>Sky preview</h3>
+          <button
+            type="button"
+            :disabled="preview.season === 'auto' && preview.phase === 'auto'"
+            @click="preview = { season: 'auto', phase: 'auto' }"
+          >
+            Back to auto
+          </button>
+        </div>
+        <div class="sky-preview__landscape" aria-hidden="true"></div>
+        <fieldset class="sky-options">
+          <legend>Season</legend>
+          <div>
+            <label v-for="(label, season) in seasons" :key="season">
+              <input
+                type="radio"
+                name="sky-season"
+                :checked="preview.season === season"
+                @change="preview = { ...preview, season }"
+              />
+              <span>{{ label }}</span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="sky-options">
+          <legend>Time of day</legend>
+          <div>
+            <label v-for="(label, phase) in phases" :key="phase">
+              <input
+                type="radio"
+                name="sky-time"
+                :checked="preview.phase === phase"
+                @change="preview = { ...preview, phase }"
+              />
+              <span>{{ label }}</span>
+            </label>
+          </div>
+        </fieldset>
+        <p>Auto follows your local date and time. Previews reset on reload.</p>
         <label class="season-setting">
-          <span>Seasonal sky</span>
+          <span>Hemisphere</span>
           <select v-model="hemisphere">
             <option value="north">Northern hemisphere</option>
             <option value="south">Southern hemisphere</option>
           </select>
         </label>
-        <slot />
       </div>
 
       <div

@@ -168,8 +168,6 @@ test("traps settings focus and restores focus on close", async ({ page }) => {
   ).toBeFocused();
 
   await page.keyboard.press("Shift+Tab");
-  await expect(dialog.getByLabel("Seasonal sky")).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
   await expect(dialog.locator('[role="tabpanel"]')).toBeFocused();
 
   await page.getByRole("button", { name: "Close settings" }).click();
@@ -185,13 +183,55 @@ test("changing hemispheres updates the sky and persists across reloads", async (
   const sky = page.locator('meta[name="theme-color"]');
   const north = await sky.getAttribute("content");
   await page.getByRole("button", { name: "Open settings" }).click();
-  await page.getByLabel("Seasonal sky").selectOption("south");
+  await page.getByRole("tab", { name: "Sky" }).click();
+  await page.getByLabel("Hemisphere").selectOption("south");
   const south = await sky.getAttribute("content");
   expect(south).not.toBe(north);
   await page.reload();
   expect(await sky.getAttribute("content")).toBe(south);
   await page.getByRole("button", { name: "Open settings" }).click();
-  await expect(page.getByLabel("Seasonal sky")).toHaveValue("south");
+  await page.getByRole("tab", { name: "Sky" }).click();
+  await expect(page.getByLabel("Hemisphere")).toHaveValue("south");
+});
+
+test("sky previews are temporary and leave the selected puzzle intact", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date(2026, 0, 1, 12) });
+  await page.goto("?date=2026-08-08&difficulty=hard&board=31-6");
+  const piece = await selectFirstPiece(page);
+  const settings = page.getByRole("button", { name: "Open settings" });
+  const skyTab = page.getByRole("tab", { name: "Sky" });
+  const root = page.locator("html");
+  const sky = page.locator('meta[name="theme-color"]');
+  const original = await sky.getAttribute("content");
+  const auto = page.getByRole("radio", { name: "Auto", checked: true });
+  await settings.click();
+  await skyTab.click();
+  await expect(auto).toHaveCount(2);
+  await page.getByRole("radio", { name: "Summer" }).check();
+  await expect(auto).toHaveCount(1);
+  expect(await sky.getAttribute("content")).not.toBe(original);
+  await page.getByRole("radio", { name: "Night" }).check();
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await page.keyboard.press("Escape");
+  await page.clock.fastForward("01:00:00");
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await expect(piece).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Choose puzzle date")).toHaveValue("2026-08-08");
+  await settings.click();
+  await expect(skyTab).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Back to auto" }).click();
+  await expect(auto).toHaveCount(2);
+  await expect(root).not.toHaveCSS("color-scheme", "dark");
+  expect(await sky.getAttribute("content")).toBe(original);
+  await page.getByRole("radio", { name: "Autumn" }).check();
+  await page.getByRole("radio", { name: "Sunrise" }).check();
+  await page.reload();
+  await settings.click();
+  await skyTab.click();
+  await expect(auto).toHaveCount(2);
+  expect(await sky.getAttribute("content")).toBe(original);
 });
 
 test("opens and closes a pentomino exploration modal", async ({ page }) => {
