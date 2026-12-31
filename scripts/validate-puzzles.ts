@@ -1,4 +1,4 @@
-import { findPuzzleSolution } from "../src/engine/solver";
+import { createPuzzleSolver } from "../src/engine/solver";
 import {
   calendarBoardVariants,
   getCalendarPuzzleConfiguration,
@@ -180,6 +180,8 @@ for (const [boardKey, boardConfig] of Object.entries(calendarBoardVariants)) {
         continue;
       }
 
+      // Dates with replacement rules may use a different set of pieces.
+      const solvers = new Map<string, ReturnType<typeof createPuzzleSolver>>();
       for (const targetDate of targetDates) {
         checkedCombinations += 1;
         const setup = getPuzzleSetupForPiecePool(puzzle, pieceIds, targetDate);
@@ -204,15 +206,16 @@ for (const [boardKey, boardConfig] of Object.entries(calendarBoardVariants)) {
           continue;
         }
 
-        const availablePieces = setup.pieceIds.map((pieceId) =>
-          piecesById.get(pieceId)!,
-        );
-        const solution = findPuzzleSolution(
-          board,
-          availablePieces,
-          targetDate,
-          setup.requiredPieceCount,
-        );
+        const poolKey = JSON.stringify(setup.pieceIds);
+        let solve = solvers.get(poolKey);
+        if (!solve) {
+          const availablePieces = setup.pieceIds.map((id) =>
+            piecesById.get(id)!,
+          );
+          solve = createPuzzleSolver(board, availablePieces);
+          solvers.set(poolKey, solve);
+        }
+        const solution = solve(targetDate, setup.requiredPieceCount);
         if (solution) {
           solvedDates += 1;
         } else {

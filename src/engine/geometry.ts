@@ -25,7 +25,7 @@ export function reflectCellsVertically(cells: GridPoint[]): GridPoint[] {
 
 export function generateOrientations(piece: PieceDefinition): Orientation[] {
   const orientations: Orientation[] = [];
-  const candidates: GridPoint[][] = [piece.cells];
+  const candidates: GridPoint[][] = [normalizeCells(piece.cells)];
 
   if (piece.allowRotation) {
     let rotated = piece.cells;
@@ -49,23 +49,25 @@ export function generateOrientations(piece: PieceDefinition): Orientation[] {
     }
   }
 
+  // Rotations and reflections are already normalized. Keep first-seen
+  // order because saved placements refer to orientations by index.
+  const seen = new Set<string>();
   for (const candidate of candidates) {
-    const normalized = normalizeCells(candidate);
-    const key = orientationKey(normalized);
-    if (
-      !orientations.some((orientation) => orientationKey(orientation) === key)
-    ) {
-      orientations.push(normalized);
-    }
+    const key = normalizedKey(candidate);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    orientations.push(candidate);
   }
 
   return orientations;
 }
 
 export function orientationKey(cells: GridPoint[]): string {
-  return normalizeCells(cells)
-    .map(({ x, y }) => `${x},${y}`)
-    .join("|");
+  return normalizedKey(normalizeCells(cells));
+}
+
+function normalizedKey(cells: GridPoint[]): string {
+  return cells.map(({ x, y }) => `${x},${y}`).join("|");
 }
 
 export function translateCells(
