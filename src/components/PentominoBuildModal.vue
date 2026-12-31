@@ -56,12 +56,12 @@ const isComplete = computed(() => {
   );
 });
 const statusMessage = computed(() => {
-  if (isComplete.value) return "Complete — nine pieces, one shape.";
+  if (isComplete.value) return "Shape complete.";
   if (message.value) return message.value;
   if (selectedPiece.value) {
     return `Place the ${pieceLabels[selectedPiece.value.id] ?? "selected piece"}.`;
   }
-  return "Choose a piece, then tap its place.";
+  return "Choose a piece, then tap a square.";
 });
 
 onMounted(() => {
@@ -256,23 +256,23 @@ function pointKey(point: GridPoint): string {
 </script>
 
 <template>
-  <div class="build-modal" @click.self="emit('close')">
+  <div class="modal" @click.self="emit('close')">
     <section
       ref="dialogRef"
-      class="build-modal__panel"
+      class="modal__panel modal__panel--builder"
       tabindex="-1"
       role="dialog"
       aria-modal="true"
       aria-labelledby="build-modal-title"
       @keydown="trapFocus"
     >
-      <header class="build-modal__header">
+      <header class="modal__header">
         <div>
           <h2 id="build-modal-title">Build a shape</h2>
-          <p class="build-modal__intro">Nine pieces. One silhouette.</p>
+          <p class="modal__intro">Fit all nine pieces inside the outline.</p>
         </div>
         <button
-          class="build-modal__close"
+          class="modal__close"
           type="button"
           aria-label="Close shape builder"
           @click="emit('close')"
@@ -290,9 +290,6 @@ function pointKey(point: GridPoint): string {
           v-for="(buildChallenge, index) in pentominoBuildChallenges"
           :key="buildChallenge.id"
           class="build-modal__challenge"
-          :class="{
-            'build-modal__challenge--active': activeChallengeIndex === index,
-          }"
           type="button"
           role="tab"
           :aria-selected="activeChallengeIndex === index"
@@ -302,103 +299,109 @@ function pointKey(point: GridPoint): string {
         </button>
       </div>
 
-      <div class="build-modal__board-wrap">
-        <svg
-          ref="targetRef"
-          class="build-modal__board"
-          :viewBox="`-0.12 -0.12 ${challenge.width + 0.24} ${challenge.height + 0.24}`"
-          role="group"
-          :aria-label="`${challenge.label} shape. Select a piece, then tap a cell to place it.`"
-          @click="handleTargetClick"
-        >
-          <rect
-            v-for="cell in challenge.targetCells"
-            :key="`target-${pointKey(cell)}`"
-            :x="cell.x + 0.04"
-            :y="cell.y + 0.04"
-            width="0.92"
-            height="0.92"
-            rx="0.14"
-            class="build-modal__target-cell"
-          />
-          <g
-            v-for="placement in placedPieces"
-            :key="placement.pieceId"
-            class="build-modal__placed-piece"
-            :class="{
-              'build-modal__placed-piece--selected':
-                selectedPieceId === placement.pieceId,
-            }"
-            role="button"
-            tabindex="0"
-            :aria-label="`${pieceLabels[placement.pieceId] ?? placement.pieceId} placed piece`"
-            @click.stop="selectPlacedPiece(placement.pieceId)"
+      <div class="build-modal__layout">
+        <div class="build-modal__board-wrap">
+          <svg
+            ref="targetRef"
+            class="build-modal__board"
+            :viewBox="`-0.12 -0.12 ${challenge.width + 0.24} ${challenge.height + 0.24}`"
+            role="group"
+            :aria-label="`${challenge.label} shape. Select a piece, then tap a cell to place it.`"
+            @click="handleTargetClick"
           >
             <rect
-              v-for="cell in getPlacementCellsFor(placement)"
-              :key="`${placement.pieceId}-${pointKey(cell)}`"
-              :x="cell.x + 0.07"
-              :y="cell.y + 0.07"
-              width="0.86"
-              height="0.86"
+              v-for="cell in challenge.targetCells"
+              :key="`target-${pointKey(cell)}`"
+              :x="cell.x + 0.04"
+              :y="cell.y + 0.04"
+              width="0.92"
+              height="0.92"
               rx="0.14"
-              :fill="pieceColors[placement.pieceId]"
+              class="build-modal__target-cell"
             />
-          </g>
-        </svg>
-      </div>
-
-      <div class="build-modal__piece-heading">
-        <span>Choose a piece</span>
-        <span>{{ placedPieces.length }} / {{ pieces.length }}</span>
-      </div>
-
-      <PieceControls
-        :selected-piece="selectedPiece"
-        :can-reset="placedPieces.length > 0"
-        :dragging="false"
-        @rotate-left="transformSelected('rotate-left')"
-        @rotate-right="transformSelected('rotate-right')"
-        @flip-horizontal="transformSelected('flip-horizontal')"
-        @flip-vertical="transformSelected('flip-vertical')"
-        @reset="resetPieces"
-      />
-
-      <div class="build-modal__piece-grid" aria-label="Nine pentomino pieces">
-        <button
-          v-for="piece in pieces"
-          :key="piece.id"
-          class="build-modal__piece"
-          :class="{
-            'build-modal__piece--selected': selectedPieceId === piece.id,
-            'build-modal__piece--placed': placedPieces.some(
-              (placement) => placement.pieceId === piece.id,
-            ),
-          }"
-          type="button"
-          :aria-label="pieceLabels[piece.id]"
-          :aria-pressed="selectedPieceId === piece.id"
-          @click="selectPiece(piece.id)"
-        >
-          <svg viewBox="-0.05 -0.05 5.1 5.1" aria-hidden="true">
-            <rect
-              v-for="cell in getTileCells(piece)"
-              :key="`${piece.id}-${cell.x}-${cell.y}`"
-              :x="cell.x + 0.05"
-              :y="cell.y + 0.05"
-              width="0.9"
-              height="0.9"
-              rx="0.16"
-              :fill="pieceColors[piece.id]"
-            />
+            <g
+              v-for="placement in placedPieces"
+              :key="placement.pieceId"
+              class="build-modal__placed-piece"
+              :class="{
+                'build-modal__placed-piece--selected':
+                  selectedPieceId === placement.pieceId,
+              }"
+              role="button"
+              tabindex="0"
+              :aria-label="`${pieceLabels[placement.pieceId] ?? placement.pieceId} placed piece`"
+              @click.stop="selectPlacedPiece(placement.pieceId)"
+            >
+              <rect
+                v-for="cell in getPlacementCellsFor(placement)"
+                :key="`${placement.pieceId}-${pointKey(cell)}`"
+                :x="cell.x + 0.07"
+                :y="cell.y + 0.07"
+                width="0.86"
+                height="0.86"
+                rx="0.14"
+                :fill="pieceColors[placement.pieceId]"
+              />
+            </g>
           </svg>
-          <span>{{ piece.id.toUpperCase() }}</span>
-        </button>
-      </div>
+        </div>
 
-      <p class="build-modal__status" role="status" aria-live="polite">
-        {{ statusMessage }}
-      </p>
+        <div class="build-modal__tray">
+          <div class="build-modal__piece-heading">
+            <span>Choose a piece</span>
+            <span>{{ placedPieces.length }} / {{ pieces.length }}</span>
+          </div>
+
+          <PieceControls
+            :selected-piece="selectedPiece"
+            :can-reset="placedPieces.length > 0"
+            :dragging="false"
+            @rotate-left="transformSelected('rotate-left')"
+            @rotate-right="transformSelected('rotate-right')"
+            @flip-horizontal="transformSelected('flip-horizontal')"
+            @flip-vertical="transformSelected('flip-vertical')"
+            @reset="resetPieces"
+          />
+
+          <div
+            class="build-modal__piece-grid"
+            aria-label="Nine pentomino pieces"
+          >
+            <button
+              v-for="piece in pieces"
+              :key="piece.id"
+              class="build-modal__piece"
+              :class="{
+                'build-modal__piece--placed': placedPieces.some(
+                  (placement) => placement.pieceId === piece.id,
+                ),
+              }"
+              type="button"
+              :aria-label="pieceLabels[piece.id]"
+              :aria-pressed="selectedPieceId === piece.id"
+              @click="selectPiece(piece.id)"
+            >
+              <svg viewBox="-0.05 -0.05 5.1 5.1" aria-hidden="true">
+                <rect
+                  v-for="cell in getTileCells(piece)"
+                  :key="`${piece.id}-${cell.x}-${cell.y}`"
+                  :x="cell.x + 0.05"
+                  :y="cell.y + 0.05"
+                  width="0.9"
+                  height="0.9"
+                  rx="0.16"
+                  :fill="pieceColors[piece.id]"
+                />
+              </svg>
+              <span>{{ piece.id.toUpperCase() }}</span>
+            </button>
+          </div>
+
+          <p class="build-modal__status" role="status" aria-live="polite">
+            {{ statusMessage }}
+          </p>
+        </div>
+      </div>
     </section>
   </div>
 </template>

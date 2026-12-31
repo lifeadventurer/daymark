@@ -47,11 +47,6 @@ function preventTouchMove(event: TouchEvent) {
 <template>
   <button
     class="piece-tile"
-    :class="{
-      'piece-tile--selected': selected,
-      'piece-tile--disabled': isDisabled,
-      'piece-tile--unavailable': !canPlace && !placed,
-    }"
     type="button"
     :disabled="isDisabled || placed || !canPlace"
     :aria-pressed="selected"

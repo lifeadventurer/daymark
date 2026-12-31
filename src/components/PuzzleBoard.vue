@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import CalendarHeading from "./CalendarHeading.vue";
 import { getBoardBounds, getBoardCell } from "../engine/board";
 import { getPlacementCells } from "../engine/placement";
 import type {
@@ -24,9 +25,10 @@ const props = defineProps<{
   placedPieces: BoardPiece[];
   preview: BoardPiece | null;
   previewValid: boolean;
-  placementEnabled: boolean;
+  selectedPieceId: string | null;
 }>();
 
+const placementEnabled = computed(() => Boolean(props.selectedPieceId));
 const placedPieceElements = new Map<string, SVGGElement>();
 
 const emit = defineEmits<{
@@ -122,7 +124,7 @@ function handlePieceKeydown(event: KeyboardEvent, pieceId: string) {
 }
 
 function handleBoardClick(event: MouseEvent) {
-  if (!props.placementEnabled) return;
+  if (!placementEnabled.value) return;
   const target = event.target;
   if (target instanceof Element && target.closest(".placed-piece")) return;
 
@@ -135,7 +137,7 @@ function handleBoardClick(event: MouseEvent) {
 }
 
 function handleCellKeydown(event: KeyboardEvent, cell: BoardCell) {
-  if (!props.placementEnabled || cell.playable === false) return;
+  if (!placementEnabled.value || cell.playable === false) return;
   if (event.key !== "Enter" && event.key !== " ") return;
 
   event.preventDefault();
@@ -168,24 +170,18 @@ defineExpose({ getGridPointFromClient, focusPlacedPiece });
 
 <template>
   <div class="board-shell">
-    <div class="board-heading">
-      <span class="board-heading__month" aria-live="polite">
-        {{ monthName }}
-      </span>
-      <input
-        :value="dateValue"
-        type="date"
-        aria-label="Choose puzzle date"
-        @change="emit('date-change', $event)"
-      />
-    </div>
+    <CalendarHeading
+      :month-name="monthName"
+      :date-value="dateValue"
+      @change="emit('date-change', $event)"
+    />
     <div class="board-graphic">
       <svg
         ref="svgRef"
         class="board-svg"
         :class="{ 'board-svg--placement-ready': placementEnabled }"
         :viewBox="viewBox"
-        :role="placementEnabled ? 'group' : 'img'"
+        :role="placementEnabled || placedPieces.length ? 'group' : 'img'"
         :aria-label="`Calendar puzzle board. Leave date ${targetDate} open.${placementEnabled ? ' Tap a cell to place the selected piece.' : ''}`"
         @click="handleBoardClick"
       >
@@ -224,7 +220,7 @@ defineExpose({ getGridPointFromClient, focusPlacedPiece });
             <rect
               v-if="cell.playable !== false"
               :x="cell.x + 0.045"
-              :y="cell.y + 0.095"
+              :y="cell.y + 0.078"
               width="0.91"
               height="0.91"
               rx="0.16"
@@ -273,6 +269,7 @@ defineExpose({ getGridPointFromClient, focusPlacedPiece });
           "
           class="placed-piece"
           role="button"
+          :aria-pressed="selectedPieceId === boardPiece.piece.id"
           tabindex="0"
           :aria-label="`Placed ${boardPiece.piece.id} piece. Use arrow keys to move.`"
           @pointerdown="handlePlacedPointerDown($event, boardPiece.piece.id)"
@@ -308,5 +305,9 @@ defineExpose({ getGridPointFromClient, focusPlacedPiece });
         </g>
       </svg>
     </div>
+    <p class="board-goal">
+      Cover every date except <strong>{{ monthName }} {{ targetDate }}</strong
+      >.
+    </p>
   </div>
 </template>

@@ -70,20 +70,20 @@ function trapFocus(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="settings-modal" @click.self="emit('close')">
+  <div class="modal" @click.self="emit('close')">
     <section
       ref="dialogRef"
-      class="settings-modal__panel"
+      class="modal__panel"
       tabindex="-1"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
       @keydown="trapFocus"
     >
-      <header class="settings-modal__header">
+      <header class="modal__header">
         <h2 id="settings-modal-title">Settings</h2>
         <button
-          class="settings-modal__close"
+          class="modal__close"
           type="button"
           aria-label="Close settings"
           @click="emit('close')"
@@ -101,7 +101,6 @@ function trapFocus(event: KeyboardEvent) {
         <button
           id="settings-tab-general"
           class="settings-modal__tab"
-          :class="{ 'settings-modal__tab--active': activeTab === 'general' }"
           type="button"
           role="tab"
           aria-controls="settings-panel-general"
@@ -113,7 +112,6 @@ function trapFocus(event: KeyboardEvent) {
         <button
           id="settings-tab-shortcuts"
           class="settings-modal__tab"
-          :class="{ 'settings-modal__tab--active': activeTab === 'shortcuts' }"
           type="button"
           role="tab"
           aria-controls="settings-panel-shortcuts"
@@ -128,12 +126,26 @@ function trapFocus(event: KeyboardEvent) {
         v-if="activeTab === 'general'"
         id="settings-panel-general"
         class="settings-modal__content"
-        role="tabpanel"
-        aria-labelledby="settings-tab-general"
+        :role="showShortcutsTab ? 'tabpanel' : undefined"
+        :aria-labelledby="showShortcutsTab ? 'settings-tab-general' : undefined"
         tabindex="0"
       >
-        <h3>Game preferences</h3>
-        <p>More settings will appear here as Daymark grows.</p>
+        <h3>How to play</h3>
+        <p>
+          Cover every square except the highlighted date. Select a piece to
+          rotate or flip it, then drag it onto the calendar or tap a date to
+          place it.
+        </p>
+        <p>
+          You may have pieces left over. Choose an easier difficulty for more
+          shapes to try.
+        </p>
+        <h3>Your progress</h3>
+        <p>
+          Daymark saves your progress on this device for each date and
+          difficulty.
+        </p>
+        <slot />
       </div>
 
       <div
@@ -151,11 +163,11 @@ function trapFocus(event: KeyboardEvent) {
         <dl class="settings-modal__list">
           <div class="settings-modal__row">
             <dt><kbd>R</kbd> / <kbd>Shift + R</kbd></dt>
-            <dd>Rotate selected piece right / left</dd>
+            <dd>Rotate right or left</dd>
           </div>
           <div class="settings-modal__row">
             <dt><kbd>H</kbd> / <kbd>V</kbd></dt>
-            <dd>Flip selected piece horizontally / vertically</dd>
+            <dd>Flip horizontally or vertically</dd>
           </div>
           <div class="settings-modal__row">
             <dt>
@@ -166,14 +178,11 @@ function trapFocus(event: KeyboardEvent) {
                 <kbd aria-hidden="true">→</kbd>
               </span>
             </dt>
-            <dd>Move a focused placed piece one square into an open space</dd>
+            <dd>Move a piece one square</dd>
           </div>
           <div class="settings-modal__row">
             <dt><kbd>Enter</kbd> / <kbd>Space</kbd></dt>
-            <dd>
-              Select a focused piece, or place the selected piece on a focused
-              cell
-            </dd>
+            <dd>Select or place a piece</dd>
           </div>
           <div class="settings-modal__row">
             <dt><kbd>Cmd / Ctrl + /</kbd></dt>

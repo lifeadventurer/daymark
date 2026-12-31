@@ -25,18 +25,18 @@ const pentominoIds: PentominoId[] = [
   "z",
 ];
 const facts: Record<PentominoId, string> = {
-  f: "The F has a mirror twin: flip it and you get a different one-sided shape.",
-  l: "The L is made from a four-square leg with one square branching from its end.",
-  i: "The I is the only straight pentomino—five equal squares in one uninterrupted line.",
-  p: "The P is a 2 × 2 square with one extra square attached, like a block with a tail.",
-  n: "The N gets its character from two offset rows that make its ends step sideways.",
-  t: "The T has a three-square bar and a two-square stem beneath its center.",
-  u: "The U keeps a small three-sided pocket open between its two arms.",
-  v: "The V is two three-square arms sharing one corner, making an open, chunky angle.",
-  w: "The W moves one square over and one square down as it goes—a five-square staircase.",
-  x: "The X has one unique orientation: turn or flip it and its silhouette stays the same.",
-  y: "The Y is almost a line: four squares form the stem, with one square branching from the side.",
-  z: "The Z winds through three rows to make a compact zig-zag.",
+  f: "Flipping the F gives you a mirror image you can’t get by turning it.",
+  l: "Four squares form the long side of the L. The fifth turns the corner.",
+  i: "The I is the only pentomino with all five squares in a straight line.",
+  p: "The P is a two-by-two square with one extra square on the end.",
+  n: "The two rows of the N overlap by just one square.",
+  t: "Three squares form the top of the T. Two more form its stem.",
+  u: "A single square fits neatly between the arms of the U.",
+  v: "The two arms of the V each have three squares and share a corner.",
+  w: "The W takes two steps across and two down, like a staircase.",
+  x: "The X looks the same after every quarter turn or flip.",
+  y: "One square branches off the four-square stem of the Y.",
+  z: "The Z makes a zigzag across three rows.",
 };
 
 const emit = defineEmits<{ close: [] }>();
@@ -150,25 +150,28 @@ function trapFocus(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="facts-modal" @click.self="emit('close')">
+  <div class="modal" @click.self="emit('close')">
     <section
       ref="dialogRef"
-      class="facts-modal__panel"
+      class="modal__panel"
       tabindex="-1"
       role="dialog"
       :aria-modal="childOpen ? undefined : 'true'"
       :aria-hidden="childOpen ? 'true' : undefined"
       :inert="childOpen"
       aria-labelledby="facts-modal-title"
+      @keydown.esc.prevent="emit('close')"
       @keydown="trapFocus"
     >
-      <header class="facts-modal__header">
+      <header class="modal__header">
         <div>
           <h2 id="facts-modal-title">Pentominoes</h2>
-          <p class="facts-modal__intro">Five squares. Twelve shapes.</p>
+          <p class="modal__intro">
+            Five squares can form twelve different shapes.
+          </p>
         </div>
         <button
-          class="facts-modal__close"
+          class="modal__close"
           type="button"
           aria-label="Close pentominoes"
           @click="emit('close')"
@@ -182,9 +185,6 @@ function trapFocus(event: KeyboardEvent) {
           v-for="pieceId in pentominoIds"
           :key="pieceId"
           class="facts-modal__piece"
-          :class="{
-            'facts-modal__piece--selected': selectedPieceId === pieceId,
-          }"
           type="button"
           :aria-label="pieceLabels[pieceId]"
           :aria-pressed="selectedPieceId === pieceId"

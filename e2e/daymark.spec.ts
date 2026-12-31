@@ -58,7 +58,11 @@ test("places a piece and restores it from local storage", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Reset pieces" }),
   ).toBeEnabled();
-  await expect(page.getByText(/1 of \d+ selected/)).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Piece tray" })
+      .getByText(/1 of \d+ placed/),
+  ).toBeVisible();
 
   const savedRecords = await page.evaluate(
     (storageKey) => localStorage.getItem(storageKey),
@@ -155,6 +159,30 @@ test("opens and closes a pentomino exploration modal", async ({ page }) => {
   await page.getByRole("button", { name: "Close rectangle tilings" }).click();
   await expect(tilingsDialog).not.toBeVisible();
   await expect(factsDialog).toBeVisible();
+
+  for (const name of ["Four rectangles", "Nine to one", "Build a shape"]) {
+    const trigger = factsDialog.getByRole("button", { name });
+    await trigger.click();
+    await expect(page.getByRole("dialog", { name })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(factsDialog).not.toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Explore pentominoes" }),
+  ).toBeFocused();
+});
+
+test("the home link stays within the app when leaving a shared puzzle", async ({
+  page,
+}) => {
+  const home = page.url();
+  await page.goto(SOLUTION_SHARE_PATH);
+  await page.getByRole("link", { name: "Daymark home" }).click();
+  await expect(page).toHaveURL(home);
+  await expect(page.getByRole("region", { name: "Piece tray" })).toBeVisible();
 });
 
 test("reveals a solution from a share link", async ({ page }) => {

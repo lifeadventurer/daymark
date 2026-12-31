@@ -6,16 +6,19 @@ import type { PieceDefinition } from "../engine/types";
 
 const props = defineProps<{
   pieces: PieceDefinition[];
+  pieceLimit: number;
   selectedPieceId: string | null;
   placedPieceIds: string[];
   labels: Record<string, string>;
   colors: Record<string, string>;
   orientations: Record<string, number>;
-  canPlaceMore: boolean;
   canReset: boolean;
   dragging: boolean;
 }>();
 
+const canPlaceMore = computed(
+  () => props.placedPieceIds.length < props.pieceLimit,
+);
 const selectedPiece = computed(() =>
   props.pieces.find((piece) => piece.id === props.selectedPieceId),
 );
@@ -33,20 +36,17 @@ const emit = defineEmits<{
 
 <template>
   <section class="tray" aria-label="Piece tray">
-    <PieceControls
-      class="piece-controls--tray"
-      :selected-piece="selectedPiece"
-      :can-reset="canReset"
-      :dragging="dragging"
-      @rotate-left="emit('rotate-left')"
-      @rotate-right="emit('rotate-right')"
-      @flip-horizontal="emit('flip-horizontal')"
-      @flip-vertical="emit('flip-vertical')"
-      @reset="emit('reset')"
-    />
+    <div class="tray__heading">
+      <h2>Pieces</h2>
+      <span>{{ placedPieceIds.length }} of {{ pieceLimit }} placed</span>
+    </div>
     <div
       class="piece-grid"
-      :class="{ 'piece-grid--dense': pieces.length > 12 }"
+      :class="{
+        'piece-grid--wide':
+          pieces.length === 7 || pieces.length === 8 || pieces.length > 9,
+        'piece-grid--dense': pieces.length > 12,
+      }"
     >
       <PieceTile
         v-for="piece in pieces"
@@ -62,5 +62,19 @@ const emit = defineEmits<{
         @drag-start="emit('drag-start', piece.id, $event)"
       />
     </div>
+    <PieceControls
+      class="piece-controls--tray"
+      :selected-piece="selectedPiece"
+      :can-reset="canReset"
+      :dragging="dragging"
+      @rotate-left="emit('rotate-left')"
+      @rotate-right="emit('rotate-right')"
+      @flip-horizontal="emit('flip-horizontal')"
+      @flip-vertical="emit('flip-vertical')"
+      @reset="emit('reset')"
+    />
+    <p v-if="canPlaceMore" class="tray__hint">
+      Drag a piece onto the calendar, or select it and tap a date.
+    </p>
   </section>
 </template>

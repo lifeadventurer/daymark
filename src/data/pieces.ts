@@ -258,28 +258,28 @@ export const pieceLabels: Record<string, string> = {
 
 export const pieceColors: Record<string, string> = {
   // Pentomino palette.
-  p: "#d7625a",
-  l: "#4f7ebb",
-  y: "#6ba879",
-  n: "#d87932",
-  u: "#916ca8",
-  v: "#4e4c49",
-  z: "#a99378",
-  f: "#55aaa1",
-  i: "#2f7888",
-  t: "#b3a041",
-  w: "#be7f90",
-  x: "#635ca7",
+  p: "#ca7165",
+  l: "#6285ae",
+  y: "#79a17a",
+  n: "#d68a48",
+  u: "#9579a8",
+  v: "#505957",
+  z: "#ab9476",
+  f: "#59a69c",
+  i: "#39798b",
+  t: "#b4a14c",
+  w: "#be8190",
+  x: "#6a6ba5",
   // Tetromino palette. These colors intentionally differ from the
   // pentomino colors, including for the visually identical p4 and o4 shapes.
-  p4: "#c04f85",
-  o4: "#7a61c9",
-  i4: "#2f9ca7",
-  t4: "#d49435",
-  l4: "#3f9b67",
-  s4: "#de6d9b",
+  p4: "#b35e82",
+  o4: "#856fc0",
+  i4: "#439eae",
+  t4: "#c89242",
+  l4: "#448c69",
+  s4: "#d781a1",
   // Single-cell split piece.
-  p1: "#efb43f",
+  p1: "#e7b24d",
 };
 
 export const legacyPieceIdAliases: Record<string, string> = {

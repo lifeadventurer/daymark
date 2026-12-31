@@ -7,6 +7,7 @@ import {
   onMounted,
   ref,
 } from "vue";
+import CalendarHeading from "./components/CalendarHeading.vue";
 import DaymarkMark from "./components/DaymarkMark.vue";
 import PentominoFactsModal from "./components/PentominoFactsModal.vue";
 import SettingsModal from "./components/SettingsModal.vue";
@@ -111,20 +112,6 @@ const records = ref(loadRecordStore());
 const pieceOrientations = ref<Record<string, number>>({});
 const handledOrientationShortcuts = new Set<string>();
 type SettingsTab = "general" | "shortcuts";
-const pentominoIds = [
-  "f",
-  "l",
-  "i",
-  "p",
-  "n",
-  "t",
-  "u",
-  "v",
-  "w",
-  "x",
-  "y",
-  "z",
-] as const;
 const settingsOpen = ref(false);
 const settingsTab = ref<SettingsTab>("general");
 const settingsReturnFocus = ref<HTMLElement | null>(null);
@@ -310,7 +297,7 @@ const boardStatus = computed(() => {
     return previewValid.value
       ? "Good fit — release to place"
       : "That spot is blocked";
-  if (draggingPieceId.value) return "Drag onto the canvas";
+  if (draggingPieceId.value) return "Drag onto the calendar";
   if (selectedPiece.value) {
     const action = placedPieceIds.value.includes(selectedPiece.value.id)
       ? "move"
@@ -318,7 +305,7 @@ const boardStatus = computed(() => {
     return `${pieceLabels[selectedPiece.value.id] ?? selectedPiece.value.id} selected — tap a board cell to ${action}`;
   }
   return placedPieces.value.length
-    ? `${placedPieces.value.length} of ${pieceLimit.value} selected`
+    ? `${placedPieces.value.length} of ${pieceLimit.value} placed`
     : "Ready to arrange";
 });
 
@@ -902,21 +889,7 @@ function closeFacts() {
 }
 
 function handleGlobalKeydown(event: KeyboardEvent) {
-  if (factsOpen.value) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      if (
-        event.target instanceof Element &&
-        event.target.closest(
-          ".tilings-modal, .build-modal, .build-gallery-modal",
-        )
-      ) {
-        return;
-      }
-      closeFacts();
-    }
-    return;
-  }
+  if (factsOpen.value) return;
 
   if (isShortcutsShortcut(event)) {
     event.preventDefault();
@@ -1216,24 +1189,42 @@ onBeforeUnmount(() => {
       <span class="drag-ghost__return" aria-hidden="true">↩</span>
     </div>
     <header class="topbar">
-      <a class="wordmark" href="/" aria-label="Daymark home">
+      <a class="wordmark" href="./" aria-label="Daymark home">
         <DaymarkMark :size="40" />
         <span>Daymark</span>
       </a>
-      <button
-        class="settings-button"
-        type="button"
-        aria-label="Open settings"
-        aria-haspopup="dialog"
-        @click="openSettings()"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M9.7 3.5h4.6l.6 2.1a7.1 7.1 0 0 1 1.4.8l2.1-.6 2.3 4-1.6 1.5a7.3 7.3 0 0 1 0 1.6l1.6 1.5-2.3 4-2.1-.6a7.1 7.1 0 0 1-1.4.8l-.6 2.1H9.7l-.6-2.1a7.1 7.1 0 0 1-1.4-.8l-2.1.6-2.3-4 1.6-1.5a7.3 7.3 0 0 1 0-1.6L3.3 9.8l2.3-4 2.1.6a7.1 7.1 0 0 1 1.4-.8l.6-2.1Z"
-          />
-          <circle cx="12" cy="12" r="2.7" />
-        </svg>
-      </button>
+      <div class="topbar__actions">
+        <button
+          class="pentomino-facts-trigger"
+          type="button"
+          aria-label="Explore pentominoes"
+          aria-haspopup="dialog"
+          @click="openFacts"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <rect x="7.2" y="1" width="5.2" height="5.2" rx="1.2" />
+            <rect x="13.4" y="1" width="5.2" height="5.2" rx="1.2" />
+            <rect x="1" y="7.2" width="5.2" height="5.2" rx="1.2" />
+            <rect x="7.2" y="7.2" width="5.2" height="5.2" rx="1.2" />
+            <rect x="7.2" y="13.4" width="5.2" height="5.2" rx="1.2" />
+          </svg>
+          <span>Explore<span class="explore-detail"> pentominoes</span></span>
+        </button>
+        <button
+          class="settings-button"
+          type="button"
+          aria-label="Open settings"
+          aria-haspopup="dialog"
+          @click="openSettings()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M9.7 3.5h4.6l.6 2.1a7.1 7.1 0 0 1 1.4.8l2.1-.6 2.3 4-1.6 1.5a7.3 7.3 0 0 1 0 1.6l1.6 1.5-2.3 4-2.1-.6a7.1 7.1 0 0 1-1.4.8l-.6 2.1H9.7l-.6-2.1a7.1 7.1 0 0 1-1.4-.8l-2.1.6-2.3-4 1.6-1.5a7.3 7.3 0 0 1 0-1.6L3.3 9.8l2.3-4 2.1.6a7.1 7.1 0 0 1 1.4-.8l.6-2.1Z"
+            />
+            <circle cx="12" cy="12" r="2.7" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <section class="puzzle-layout" aria-label="Daymark puzzle">
@@ -1265,7 +1256,7 @@ onBeforeUnmount(() => {
               : null
           "
           :preview-valid="previewValid"
-          :placement-enabled="Boolean(selectedPieceId)"
+          :selected-piece-id="selectedPieceId"
           @cell-select="placeSelectedPiece"
           @date-change="updateDate"
           @drag-start="startPlacedDrag"
@@ -1278,17 +1269,11 @@ onBeforeUnmount(() => {
           role="status"
           aria-live="polite"
         >
-          <div class="board-heading">
-            <span class="board-heading__month">
-              {{ dateContext.monthName }}
-            </span>
-            <input
-              :value="dateContext.isoDate"
-              type="date"
-              aria-label="Choose puzzle date"
-              @change="updateDate"
-            />
-          </div>
+          <CalendarHeading
+            :month-name="dateContext.monthName"
+            :date-value="dateContext.isoDate"
+            @change="updateDate"
+          />
           <div class="board-unavailable__content">
             <strong>Board coming soon</strong>
             <p>
@@ -1321,12 +1306,6 @@ onBeforeUnmount(() => {
       </div>
 
       <aside class="side-panel">
-        <DevelopmentScenarioPicker
-          v-if="DevelopmentScenarioPicker && applyDevelopmentScenario"
-          :board-key="selectedBoardKey"
-          :date-key="dateContext.isoDate"
-          @select="applyDevelopmentScenario"
-        />
         <template v-if="dateBoardAvailable">
           <section
             v-if="solutionPromptVisible"
@@ -1346,25 +1325,6 @@ onBeforeUnmount(() => {
               This solution link does not match the current puzzle.
             </p>
           </section>
-          <label
-            v-if="DevelopmentScenarioPicker && applyDevelopmentScenario"
-            class="board-picker"
-          >
-            <span>Board</span>
-            <select
-              :value="selectedBoardKey"
-              aria-label="Choose board layout"
-              @change="updateBoard"
-            >
-              <option
-                v-for="boardOption in calendarBoardOptions"
-                :key="boardOption.key"
-                :value="boardOption.key"
-              >
-                {{ boardOption.label }}
-              </option>
-            </select>
-          </label>
           <fieldset class="difficulty-picker">
             <legend>Difficulty</legend>
             <div class="difficulty-picker__options">
@@ -1372,10 +1332,6 @@ onBeforeUnmount(() => {
                 v-for="difficulty in difficultyOptions"
                 :key="difficulty.id"
                 type="button"
-                :class="{
-                  'difficulty-picker__option--selected':
-                    selectedDifficulty === difficulty.id,
-                }"
                 :aria-pressed="selectedDifficulty === difficulty.id"
                 :title="difficulty.description"
                 @click="changeDifficulty(difficulty.id)"
@@ -1386,12 +1342,12 @@ onBeforeUnmount(() => {
           </fieldset>
           <PieceTray
             :pieces="availablePieces"
+            :piece-limit="pieceLimit"
             :selected-piece-id="selectedPieceId"
             :placed-piece-ids="placedPieceIds"
             :labels="pieceLabels"
             :colors="pieceColors"
             :orientations="pieceOrientations"
-            :can-place-more="placedPieces.length < pieceLimit"
             :can-reset="canReset"
             :dragging="Boolean(draggingPieceId)"
             @select="selectPiece"
@@ -1452,30 +1408,39 @@ onBeforeUnmount(() => {
       </aside>
     </section>
 
-    <button
-      class="pentomino-facts-trigger"
-      type="button"
-      aria-label="Explore pentominoes"
-      aria-haspopup="dialog"
-      title="Pentominoes"
-      @click="openFacts"
-    >
-      <span class="pentomino-facts-trigger__letters" aria-hidden="true">
-        <span
-          v-for="pieceId in pentominoIds"
-          :key="pieceId"
-          :style="{ color: pieceColors[pieceId] }"
-        >
-          {{ pieceId.toUpperCase() }}
-        </span>
-      </span>
-    </button>
-
     <SettingsModal
       v-if="settingsOpen"
       :initial-tab="settingsTab"
       @close="closeSettings"
-    />
+    >
+      <div
+        v-if="DevelopmentScenarioPicker && applyDevelopmentScenario"
+        class="development-controls"
+      >
+        <h3>Development</h3>
+        <DevelopmentScenarioPicker
+          :board-key="selectedBoardKey"
+          :date-key="dateContext.isoDate"
+          @select="applyDevelopmentScenario"
+        />
+        <label v-if="dateBoardAvailable" class="board-picker">
+          <span>Board</span>
+          <select
+            :value="selectedBoardKey"
+            aria-label="Choose board layout"
+            @change="updateBoard"
+          >
+            <option
+              v-for="boardOption in calendarBoardOptions"
+              :key="boardOption.key"
+              :value="boardOption.key"
+            >
+              {{ boardOption.label }}
+            </option>
+          </select>
+        </label>
+      </div>
+    </SettingsModal>
     <PentominoFactsModal v-if="factsOpen" @close="closeFacts" />
   </main>
 </template>

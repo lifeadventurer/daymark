@@ -51,25 +51,25 @@ function trapFocus(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="tilings-modal" @click.self="emit('close')">
+  <div class="modal" @click.self="emit('close')">
     <section
       ref="dialogRef"
-      class="tilings-modal__panel"
+      class="modal__panel modal__panel--wide"
       tabindex="-1"
       role="dialog"
       aria-modal="true"
       aria-labelledby="tilings-modal-title"
       @keydown="handleKeydown"
     >
-      <header class="tilings-modal__header">
+      <header class="modal__header">
         <div>
           <h2 id="tilings-modal-title">Four rectangles</h2>
-          <p class="tilings-modal__intro">
+          <p class="modal__intro">
             The same twelve pieces can fill each shape.
           </p>
         </div>
         <button
-          class="tilings-modal__close"
+          class="modal__close"
           type="button"
           aria-label="Close rectangle tilings"
           @click="emit('close')"

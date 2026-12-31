@@ -49,25 +49,25 @@ function trapFocus(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="build-gallery-modal" @click.self="emit('close')">
+  <div class="modal" @click.self="emit('close')">
     <section
       ref="dialogRef"
-      class="build-gallery-modal__panel"
+      class="modal__panel modal__panel--wide"
       tabindex="-1"
       role="dialog"
       aria-modal="true"
       aria-labelledby="build-gallery-modal-title"
       @keydown="trapFocus"
     >
-      <header class="build-gallery-modal__header">
+      <header class="modal__header">
         <div>
           <h2 id="build-gallery-modal-title">Nine to one</h2>
-          <p class="build-gallery-modal__intro">
-            Nine pieces, one larger pentomino.
+          <p class="modal__intro">
+            Each larger shape is made of nine pentominoes.
           </p>
         </div>
         <button
-          class="build-gallery-modal__close"
+          class="modal__close"
           type="button"
           aria-label="Close built shapes"
           @click="emit('close')"
