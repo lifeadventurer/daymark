@@ -66,6 +66,16 @@ test("the local sky changes without resetting a puzzle on another date", async (
   await page.clock.fastForward("06:00:00");
   expect(await sky()).not.toBe(noon);
   expect(await background()).not.toBe(noonBackground);
+  const root = page.locator("html");
+  const cell = page
+    .locator(".board-cell:not(.board-cell--blank, .board-cell--target)")
+    .first();
+  const dayFill = await cell.evaluate((el) => getComputedStyle(el).fill);
+  await page.clock.fastForward("05:00:00");
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await expect(cell).not.toHaveCSS("fill", dayFill);
+  await page.clock.fastForward("13:00:00");
+  await expect(cell).toHaveCSS("fill", dayFill);
   await expect(page.getByLabel("Choose puzzle date")).toHaveValue("2026-08-08");
   await expect(piece).toHaveAttribute("aria-pressed", "true");
 });
@@ -158,11 +168,30 @@ test("traps settings focus and restores focus on close", async ({ page }) => {
   ).toBeFocused();
 
   await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByLabel("Seasonal sky")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
   await expect(dialog.locator('[role="tabpanel"]')).toBeFocused();
 
   await page.getByRole("button", { name: "Close settings" }).click();
   await expect(dialog).not.toBeVisible();
   await expect(settingsButton).toBeFocused();
+});
+
+test("changing hemispheres updates the sky and persists across reloads", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date(2026, 0, 1, 12) });
+  await page.reload();
+  const sky = page.locator('meta[name="theme-color"]');
+  const north = await sky.getAttribute("content");
+  await page.getByRole("button", { name: "Open settings" }).click();
+  await page.getByLabel("Seasonal sky").selectOption("south");
+  const south = await sky.getAttribute("content");
+  expect(south).not.toBe(north);
+  await page.reload();
+  expect(await sky.getAttribute("content")).toBe(south);
+  await page.getByRole("button", { name: "Open settings" }).click();
+  await expect(page.getByLabel("Seasonal sky")).toHaveValue("south");
 });
 
 test("opens and closes a pentomino exploration modal", async ({ page }) => {

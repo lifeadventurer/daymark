@@ -1,31 +1,42 @@
-type Palette = [
-  sky: string,
-  air: string,
-  haze: string,
-  horizon: string,
-  glow: string,
-];
-const sunrise: Palette = [
-  "#bdd8f0",
-  "#deebf8",
-  "#f3f2f5",
-  "#fae8df",
-  "#ffdfc2",
-];
-const day: Palette = ["#acd3f2", "#cfe7f8", "#e2f1fb", "#edf5f9", "#fffdf2"];
-const sunset: Palette = ["#b4bee2", "#e1d9eb", "#fae1dd", "#f9d6c5", "#ffca94"];
-const night: Palette = ["#8c9fc9", "#b4c4e3", "#ced6ec", "#dcddef", "#cfc6ef"];
+export type Hemisphere = "north" | "south";
+type Palette = [sky: string, air: string, horizon: string, glow: string];
+type Phase = "sunrise" | "day" | "sunset" | "night";
+type Season = Record<Phase, Palette>;
 
-// Local hours. Hold each palette for a while, then blend toward the next one.
-const schedule = [
-  { hour: 4, colors: night },
-  { hour: 6, colors: sunrise },
-  { hour: 7, colors: sunrise },
-  { hour: 10, colors: day },
-  { hour: 16, colors: day },
-  { hour: 18, colors: sunset },
-  { hour: 19, colors: sunset },
-  { hour: 21, colors: night },
+const winter: Season = {
+  sunrise: ["#c5d2e1", "#e1e5ed", "#f1e6e0", "#ffe1d3"],
+  day: ["#c6d8e7", "#dce6ef", "#f0f2f4", "#fffaf1"],
+  sunset: ["#adbdd4", "#d4d4e2", "#f1dcd7", "#ffccad"],
+  night: ["#101a2d", "#192a42", "#354762", "#7184ab"],
+};
+const spring: Season = {
+  sunrise: ["#d5d4e4", "#ede5e9", "#f7ece3", "#ffdabd"],
+  day: ["#cedeea", "#e5ebf0", "#f6efee", "#ffe1e2"],
+  sunset: ["#bbbedc", "#e1d7e3", "#f4dfdc", "#ffbdae"],
+  night: ["#171a30", "#252b46", "#424865", "#a18bb8"],
+};
+const summer: Season = {
+  sunrise: ["#bed6e6", "#e0e9ec", "#f8ecd9", "#ffdaac"],
+  day: ["#b4d4eb", "#d7eaf4", "#f3f2e9", "#fff3cb"],
+  sunset: ["#afc6db", "#e4dbdb", "#f8dfc8", "#ffbb84"],
+  night: ["#0d1c2c", "#152e43", "#304e64", "#74abc1"],
+};
+const autumn: Season = {
+  sunrise: ["#cfced8", "#eae1dc", "#f5e7d6", "#ffcea1"],
+  day: ["#d2dbe1", "#e8e8e5", "#f5eee2", "#ffdda8"],
+  sunset: ["#c2bdca", "#e1d2d1", "#f3d9c3", "#ffad7c"],
+  night: ["#191b2b", "#262c40", "#464456", "#b08782"],
+};
+const seasons = [winter, spring, summer, autumn];
+
+// Local time. The long fades keep even the deepest blues gradual.
+const schedule: { hour: number; phase: Phase }[] = [
+  { hour: 3, phase: "night" },
+  { hour: 7, phase: "sunrise" },
+  { hour: 10, phase: "day" },
+  { hour: 16, phase: "day" },
+  { hour: 18, phase: "sunset" },
+  { hour: 22, phase: "night" },
 ];
 
 function mix(from: string, to: string, progress: number) {
@@ -39,50 +50,43 @@ function mix(from: string, to: string, progress: number) {
   return "#" + channels.join("");
 }
 
-export function skyAt(date: Date) {
+function blend(from: Palette, to: Palette, progress: number): Palette {
+  return [
+    mix(from[0], to[0], progress),
+    mix(from[1], to[1], progress),
+    mix(from[2], to[2], progress),
+    mix(from[3], to[3], progress),
+  ];
+}
+
+export function skyAt(date: Date, hemisphere: Hemisphere = "north") {
+  // Center each season on January, April, July or October. Blend through
+  // the intervening months, including December into January.
+  const month = (date.getMonth() + (hemisphere === "south" ? 6 : 0)) % 12;
+  const days = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  const index = Math.floor(month / 3);
+  const season = seasons[index];
+  const following = seasons[(index + 1) % seasons.length];
+  const weight = Math.max(
+    0,
+    ((month % 3) + (date.getDate() - 1) / days - 1) / 2,
+  );
+  const palette = (phase: Phase) =>
+    blend(season[phase], following[phase], weight);
+
   const hour = date.getHours() + date.getMinutes() / 60;
   const next = schedule.findIndex((stop) => hour < stop.hour);
-  if (next <= 0) return { colors: night, nightAmount: 1 };
+  if (next <= 0) return { colors: palette("night"), nightAmount: 1 };
 
   const start = schedule[next - 1];
   const end = schedule[next];
-  if (start.colors === end.colors)
-    return { colors: start.colors, nightAmount: 0 };
-
   const progress = (hour - start.hour) / (end.hour - start.hour);
-  const colors = start.colors.map((color, i) =>
-    mix(color, end.colors[i], progress),
-  );
+  const colors = blend(palette(start.phase), palette(end.phase), progress);
   const nightAmount =
-    start.colors === night ? 1 - progress : end.colors === night ? progress : 0;
+    start.phase === "night"
+      ? 1 - progress
+      : end.phase === "night"
+        ? progress
+        : 0;
   return { colors, nightAmount };
-}
-
-export function watchSky() {
-  const theme = document.querySelector('meta[name="theme-color"]');
-  const style = document.documentElement.style;
-  function refresh() {
-    if (document.hidden) return;
-    const {
-      colors: [sky, air, haze, horizon, glow],
-      nightAmount,
-    } = skyAt(new Date());
-    style.setProperty("--sky", sky);
-    style.setProperty("--air", air);
-    style.setProperty("--haze", haze);
-    style.setProperty("--horizon", horizon);
-    style.setProperty("--glow", glow + "a6");
-    style.setProperty("--night", String(nightAmount));
-    theme?.setAttribute("content", sky);
-  }
-
-  refresh();
-  const timer = window.setInterval(refresh, 60_000);
-  document.addEventListener("visibilitychange", refresh);
-  window.addEventListener("pageshow", refresh);
-  return () => {
-    window.clearInterval(timer);
-    document.removeEventListener("visibilitychange", refresh);
-    window.removeEventListener("pageshow", refresh);
-  };
 }

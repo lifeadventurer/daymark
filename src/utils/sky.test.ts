@@ -9,8 +9,8 @@ describe("local sky", () => {
     const phases = [6, 12, 18, 23].map((hour) => at(hour).colors[0]);
     expect(new Set(phases).size).toBe(4);
     expect(at(23, 59)).toEqual(at(0));
-    expect(at(0)).toEqual(at(4));
-    expect(at(21)).toEqual(at(0));
+    expect(at(0)).toEqual(at(3));
+    expect(at(22)).toEqual(at(0));
     expect(at(10)).toEqual(at(16));
   });
 
@@ -23,20 +23,36 @@ describe("local sky", () => {
     expect(at(17).colors).not.toEqual(at(18).colors);
   });
 
-  it("changes every color by at most one shade per channel per minute", () => {
-    let previous = at(0).colors;
-    let largestStep = 0;
-    for (let minute = 1; minute <= 24 * 60; minute++) {
-      const current = at(0, minute).colors;
-      current.forEach((color, i) => {
-        for (const offset of [1, 3, 5]) {
-          const channel = (hex: string) =>
-            parseInt(hex.slice(offset, offset + 2), 16);
-          const step = Math.abs(channel(color) - channel(previous[i]));
-          largestStep = Math.max(largestStep, step);
-        }
+  it("follows local seasons and reverses them in the southern hemisphere", () => {
+    for (const hour of [0, 7, 12, 18]) {
+      const colors = [0, 3, 6, 9].map((month) => {
+        const north = skyAt(new Date(2026, month, 15, hour));
+        const south = skyAt(new Date(2026, month + 6, 15, hour), "south");
+        expect(north).toEqual(south);
+        return north.colors[0];
       });
-      previous = current;
+      expect(new Set(colors).size).toBe(4);
+    }
+  });
+
+  it("changes every color by at most one shade per channel per minute", () => {
+    let largestStep = 0;
+    for (const month of [0, 3, 6, 9]) {
+      const colors = (minute: number) =>
+        skyAt(new Date(2026, month, 1, 0, minute)).colors;
+      let previous = colors(0);
+      for (let minute = 1; minute <= 24 * 60; minute++) {
+        const current = colors(minute);
+        current.forEach((color, i) => {
+          for (const offset of [1, 3, 5]) {
+            const channel = (hex: string) =>
+              parseInt(hex.slice(offset, offset + 2), 16);
+            const step = Math.abs(channel(color) - channel(previous[i]));
+            largestStep = Math.max(largestStep, step);
+          }
+        });
+        previous = current;
+      }
     }
     expect(largestStep).toBe(1);
   });

@@ -29,14 +29,14 @@ const markSize = computed(() =>
       width="22"
       height="20"
       rx="5"
-      fill="#ffffff"
-      stroke="#20344e"
+      fill="var(--paper)"
+      stroke="currentColor"
       stroke-width="1.2"
     />
     <path
       d="M3.5 10h21M8 3v4M20 3v4"
       fill="none"
-      stroke="#20344e"
+      stroke="currentColor"
       stroke-linecap="round"
       stroke-width="1.2"
     />

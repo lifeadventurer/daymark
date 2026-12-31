@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import type { Hemisphere } from "../utils/sky";
 
+const hemisphere = defineModel<Hemisphere>("hemisphere", { required: true });
 type SettingsTab = "general" | "shortcuts";
 
 const props = withDefaults(
@@ -145,6 +147,13 @@ function trapFocus(event: KeyboardEvent) {
           Daymark saves your progress on this device for each date and
           difficulty.
         </p>
+        <label class="season-setting">
+          <span>Seasonal sky</span>
+          <select v-model="hemisphere">
+            <option value="north">Northern hemisphere</option>
+            <option value="south">Southern hemisphere</option>
+          </select>
+        </label>
         <slot />
       </div>
 

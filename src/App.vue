@@ -42,7 +42,7 @@ import {
 } from "./engine/placement";
 import type { GridPoint, PiecePlacement } from "./engine/types";
 import { dateFromInputValue, getDateContext } from "./utils/date";
-import { watchSky } from "./utils/sky";
+import { useSky } from "./useSky";
 import {
   getPuzzleRecordKey,
   getSavedPuzzleRecord,
@@ -1152,7 +1152,7 @@ function loadPuzzleForDate(
 
 loadPuzzleForDate(dateContext.value.isoDate);
 
-const stopWatchingSky = watchSky();
+const hemisphere = useSky();
 
 onMounted(() => {
   window.addEventListener("keydown", handleGlobalKeydown, true);
@@ -1161,7 +1161,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  stopWatchingSky();
   window.removeEventListener("keydown", handleGlobalKeydown, true);
   window.removeEventListener("keyup", handleGlobalKeyup, true);
   window.removeEventListener("blur", clearHandledOrientationShortcuts);
@@ -1211,7 +1210,7 @@ onBeforeUnmount(() => {
             v-for="id in pentominoIds"
             :key="id"
             aria-hidden="true"
-            :style="{ color: pieceColors[id] }"
+            :style="{ '--piece-color': pieceColors[id] }"
             >{{ id.toUpperCase() }}</span
           >
         </button>
@@ -1415,6 +1414,7 @@ onBeforeUnmount(() => {
 
     <SettingsModal
       v-if="settingsOpen"
+      v-model:hemisphere="hemisphere"
       :initial-tab="settingsTab"
       @close="closeSettings"
     >
