@@ -35,6 +35,21 @@ export interface SkyPreview {
   phase: Phase | "auto";
 }
 
+export const seasonLabels = {
+  auto: "Auto",
+  spring: "Spring",
+  summer: "Summer",
+  autumn: "Autumn",
+  winter: "Winter",
+} satisfies Record<SkyPreview["season"], string>;
+export const phaseLabels = {
+  auto: "Auto",
+  sunrise: "Sunrise",
+  day: "Daytime",
+  sunset: "Sunset",
+  night: "Night",
+} satisfies Record<SkyPreview["phase"], string>;
+
 // Local time. The long fades keep even the deepest blues gradual.
 const schedule: { hour: number; phase: Phase }[] = [
   { hour: 3, phase: "night" },

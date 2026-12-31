@@ -1,11 +1,12 @@
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { skyAt, type Hemisphere, type SkyPreview } from "./utils/sky";
+import { skyAt, type Hemisphere } from "./utils/sky";
+import { loadSkyPreferences, saveSkyPreferences } from "./utils/storage";
 
 const preferenceKey = "daymark:hemisphere";
 
 export function useSky() {
   const hemisphere = ref<Hemisphere>("north");
-  const preview = ref<SkyPreview>({ season: "auto", phase: "auto" });
+  const preview = ref(loadSkyPreferences());
   let timer: number;
   let night = false;
 
@@ -61,6 +62,7 @@ export function useSky() {
   });
 
   watch([hemisphere, preview], refresh);
+  watch(preview, (value) => saveSkyPreferences(value));
   watch(hemisphere, (value) => {
     try {
       localStorage.setItem(preferenceKey, value);

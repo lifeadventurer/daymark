@@ -1,5 +1,7 @@
 import type { GridPoint } from "../engine/types";
+import { phaseLabels, seasonLabels, type SkyPreview } from "./sky";
 
+const SKY_STORAGE_KEY = "daymark:sky:v1";
 export const RECORDS_STORAGE_KEY = "daymark:records:v1";
 export const RECORDS_SCHEMA_VERSION = 1 as const;
 
@@ -37,6 +39,39 @@ export interface DaymarkRecordStore {
 }
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
+
+function isChoice<T extends string>(
+  value: unknown,
+  choices: Record<T, string>,
+): value is T {
+  return typeof value === "string" && Object.hasOwn(choices, value);
+}
+
+export function loadSkyPreferences(storage = getBrowserStorage()): SkyPreview {
+  const preferences: SkyPreview = { season: "auto", phase: "auto" };
+  try {
+    const raw = storage?.getItem(SKY_STORAGE_KEY);
+    if (!raw) return preferences;
+    const saved: unknown = JSON.parse(raw);
+    if (!isRecord(saved)) return preferences;
+    if (isChoice(saved.season, seasonLabels)) preferences.season = saved.season;
+    if (isChoice(saved.phase, phaseLabels)) preferences.phase = saved.phase;
+  } catch {
+    // Invalid or unavailable storage leaves the sky on Auto.
+  }
+  return preferences;
+}
+
+export function saveSkyPreferences(
+  preferences: SkyPreview,
+  storage = getBrowserStorage(),
+) {
+  try {
+    storage?.setItem(SKY_STORAGE_KEY, JSON.stringify(preferences));
+  } catch {
+    // The current selection still works when browser storage is blocked or full.
+  }
+}
 
 export function getSavedPuzzleRecord(
   records: DaymarkRecordStore,

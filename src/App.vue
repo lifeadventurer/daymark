@@ -1222,7 +1222,7 @@ onBeforeUnmount(() => {
         <button
           class="settings-button"
           :class="{ 'settings-button--preview': previewingSky }"
-          :title="previewingSky ? 'Sky preview active' : undefined"
+          :title="previewingSky ? 'Custom sky active' : undefined"
           type="button"
           aria-label="Open settings"
           aria-haspopup="dialog"

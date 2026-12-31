@@ -1,25 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import type { Hemisphere, SkyPreview } from "../utils/sky";
+import {
+  phaseLabels,
+  seasonLabels,
+  type Hemisphere,
+  type SkyPreview,
+} from "../utils/sky";
 
 const hemisphere = defineModel<Hemisphere>("hemisphere", { required: true });
 const preview = defineModel<SkyPreview>("preview", { required: true });
 type SettingsTab = "general" | "sky" | "shortcuts";
-
-const seasons = {
-  auto: "Auto",
-  spring: "Spring",
-  summer: "Summer",
-  autumn: "Autumn",
-  winter: "Winter",
-} satisfies Record<SkyPreview["season"], string>;
-const phases = {
-  auto: "Auto",
-  sunrise: "Sunrise",
-  day: "Daytime",
-  sunset: "Sunset",
-  night: "Night",
-} satisfies Record<SkyPreview["phase"], string>;
 
 const props = withDefaults(
   defineProps<{
@@ -196,7 +186,7 @@ function trapFocus(event: KeyboardEvent) {
         <fieldset class="sky-options">
           <legend>Season</legend>
           <div>
-            <label v-for="(label, season) in seasons" :key="season">
+            <label v-for="(label, season) in seasonLabels" :key="season">
               <input
                 type="radio"
                 name="sky-season"
@@ -210,7 +200,7 @@ function trapFocus(event: KeyboardEvent) {
         <fieldset class="sky-options">
           <legend>Time of day</legend>
           <div>
-            <label v-for="(label, phase) in phases" :key="phase">
+            <label v-for="(label, phase) in phaseLabels" :key="phase">
               <input
                 type="radio"
                 name="sky-time"
@@ -221,7 +211,10 @@ function trapFocus(event: KeyboardEvent) {
             </label>
           </div>
         </fieldset>
-        <p>Auto follows your local date and time. Previews reset on reload.</p>
+        <p>
+          Auto follows your local date and time. This browser remembers your
+          choices.
+        </p>
         <label class="season-setting">
           <span>Hemisphere</span>
           <select v-model="hemisphere">

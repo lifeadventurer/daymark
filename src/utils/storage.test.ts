@@ -5,8 +5,10 @@ import {
   getPuzzleRecordKey,
   getSavedPuzzleRecord,
   loadRecordStore,
+  loadSkyPreferences,
   RECORDS_STORAGE_KEY,
   saveRecordStore,
+  saveSkyPreferences,
 } from "./storage";
 
 function createMemoryStorage() {
@@ -16,6 +18,53 @@ function createMemoryStorage() {
     setItem: (key: string, value: string) => values.set(key, value),
   };
 }
+
+describe("sky preferences", () => {
+  it("starts on Auto and saves each choice independently", () => {
+    const storage = createMemoryStorage();
+    const auto = { season: "auto", phase: "auto" } as const;
+    expect(loadSkyPreferences(storage)).toEqual(auto);
+    for (const preferences of [
+      { season: "summer", phase: "auto" },
+      { season: "auto", phase: "night" },
+      { season: "autumn", phase: "sunset" },
+      auto,
+    ] as const) {
+      saveSkyPreferences(preferences, storage);
+      expect(loadSkyPreferences(storage)).toEqual(preferences);
+    }
+    expect(storage.getItem(RECORDS_STORAGE_KEY)).toBeNull();
+  });
+
+  it("falls back to Auto only for invalid preferences", () => {
+    const storage = createMemoryStorage();
+    storage.setItem("daymark:sky:v1", '{"season":"toString","phase":"night"}');
+    expect(loadSkyPreferences(storage)).toEqual({
+      season: "auto",
+      phase: "night",
+    });
+    storage.setItem("daymark:sky:v1", '{"season":"winter","phase":null}');
+    expect(loadSkyPreferences(storage)).toEqual({
+      season: "winter",
+      phase: "auto",
+    });
+    storage.setItem("daymark:sky:v1", "bad JSON");
+    expect(loadSkyPreferences(storage)).toEqual({
+      season: "auto",
+      phase: "auto",
+    });
+  });
+
+  it("keeps working if the browser blocks storage", () => {
+    const blocked = () => {
+      throw new Error("Storage blocked");
+    };
+    const storage = { getItem: blocked, setItem: blocked };
+    const auto = { season: "auto", phase: "auto" } as const;
+    expect(loadSkyPreferences(storage)).toEqual(auto);
+    expect(() => saveSkyPreferences(auto, storage)).not.toThrow();
+  });
+});
 
 describe("puzzle record storage", () => {
   it("namespaces records by board, date, and difficulty", () => {
