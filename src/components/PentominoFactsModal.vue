@@ -1,29 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from "vue";
 import { generateOrientations } from "../engine/geometry";
-import { pieceColors, pieceDefinitions, pieceLabels } from "../data/pieces";
+import {
+  pentominoIds,
+  pieceColors,
+  pieceDefinitions,
+  pieceLabels,
+  type PentominoId,
+} from "../data/pieces";
 import type { GridPoint } from "../engine/types";
 import PentominoBuildModal from "./PentominoBuildModal.vue";
 import PentominoBuildGalleryModal from "./PentominoBuildGalleryModal.vue";
 import PentominoTilingsModal from "./PentominoTilingsModal.vue";
 
-type PentominoId =
-  "f" | "l" | "i" | "p" | "n" | "t" | "u" | "v" | "w" | "x" | "y" | "z";
-
-const pentominoIds: PentominoId[] = [
-  "f",
-  "l",
-  "i",
-  "p",
-  "n",
-  "t",
-  "u",
-  "v",
-  "w",
-  "x",
-  "y",
-  "z",
-];
 const facts: Record<PentominoId, string> = {
   f: "Flipping the F gives you a mirror image you can’t get by turning it.",
   l: "Four squares form the long side of the L. The fifth turns the corner.",

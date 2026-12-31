@@ -1,5 +1,22 @@
 import type { PieceDefinition } from "../engine/types";
 
+// The signature and the collection use the same order: FLIP NTU VWXYZ.
+export const pentominoIds = [
+  "f",
+  "l",
+  "i",
+  "p",
+  "n",
+  "t",
+  "u",
+  "v",
+  "w",
+  "x",
+  "y",
+  "z",
+] as const;
+export type PentominoId = (typeof pentominoIds)[number];
+
 /** Canonical puzzle pieces. Visual colors are kept separate from IDs. */
 export const pieceDefinitions: PieceDefinition[] = [
   {

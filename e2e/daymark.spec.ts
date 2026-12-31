@@ -146,7 +146,9 @@ test("traps settings focus and restores focus on close", async ({ page }) => {
 });
 
 test("opens and closes a pentomino exploration modal", async ({ page }) => {
-  await page.getByRole("button", { name: "Explore pentominoes" }).click();
+  const signature = page.getByRole("button", { name: "Explore pentominoes" });
+  await expect(signature).toHaveText(/FLIP\s*NTU\s*VWXYZ/);
+  await signature.click();
   const factsDialog = page.getByRole("dialog", { name: "Pentominoes" });
   await expect(factsDialog).toBeVisible();
 
@@ -170,9 +172,7 @@ test("opens and closes a pentomino exploration modal", async ({ page }) => {
 
   await page.keyboard.press("Escape");
   await expect(factsDialog).not.toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Explore pentominoes" }),
-  ).toBeFocused();
+  await expect(signature).toBeFocused();
 });
 
 test("the home link stays within the app when leaving a shared puzzle", async ({

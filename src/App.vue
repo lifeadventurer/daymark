@@ -25,6 +25,7 @@ import {
 } from "./data/puzzleCatalog";
 import {
   legacyPieceIdAliases,
+  pentominoIds,
   pieceColors,
   pieceDefinitions,
   pieceLabels,
@@ -1197,18 +1198,18 @@ onBeforeUnmount(() => {
         <button
           class="pentomino-facts-trigger"
           type="button"
+          title="Explore pentominoes"
           aria-label="Explore pentominoes"
           aria-haspopup="dialog"
           @click="openFacts"
         >
-          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <rect x="7.2" y="1" width="5.2" height="5.2" rx="1.2" />
-            <rect x="13.4" y="1" width="5.2" height="5.2" rx="1.2" />
-            <rect x="1" y="7.2" width="5.2" height="5.2" rx="1.2" />
-            <rect x="7.2" y="7.2" width="5.2" height="5.2" rx="1.2" />
-            <rect x="7.2" y="13.4" width="5.2" height="5.2" rx="1.2" />
-          </svg>
-          <span>Explore<span class="explore-detail"> pentominoes</span></span>
+          <span
+            v-for="id in pentominoIds"
+            :key="id"
+            aria-hidden="true"
+            :style="{ color: pieceColors[id] }"
+            >{{ id.toUpperCase() }}</span
+          >
         </button>
         <button
           class="settings-button"

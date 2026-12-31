@@ -100,20 +100,21 @@ button {
   gap: 20px;
 }
 .pentomino-facts-trigger {
-  gap: 9px;
   min-height: 40px;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 500;
+  border-radius: 8px;
+  font: 700 15px/1 var(--display);
+  letter-spacing: 0.08em;
+  transition: background 160ms;
 }
-.pentomino-facts-trigger svg {
-  width: 18px;
-  color: var(--sage);
+.pentomino-facts-trigger span {
+  filter: brightness(0.69) saturate(1.4);
+}
+.pentomino-facts-trigger span:nth-child(4),
+.pentomino-facts-trigger span:nth-child(7) {
+  margin-right: 0.48em;
 }
 .pentomino-facts-trigger:hover {
-  color: var(--sage);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: var(--surface);
 }
 .settings-button,
 .date-picker {
@@ -1140,8 +1141,7 @@ kbd {
     max-width: 34px;
   }
   .pentomino-facts-trigger {
-    font-size: 13px;
-    gap: 6px;
+    font-size: clamp(11px, 3.3vw, 14px);
   }
   .puzzle-layout {
     display: block;
@@ -1225,11 +1225,19 @@ kbd {
     margin-top: 12px;
   }
 }
-@media (max-width: 420px) {
-  .pentomino-facts-trigger .explore-detail {
-    display: none;
+@media (max-width: 359px) {
+  .wordmark {
+    font-size: 26px;
+    gap: 4px;
   }
-
+  .wordmark .daymark-mark {
+    max-width: 28px;
+  }
+  .topbar__actions {
+    gap: 8px;
+  }
+}
+@media (max-width: 420px) {
   .piece-controls,
   .piece-controls__buttons {
     gap: 5px;
