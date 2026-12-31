@@ -53,9 +53,10 @@ jobs:
         if: matrix.suite == 'root'
         run: pnpm build
 
+      # The hosted Ubuntu runner already includes Chromium's runtime libraries.
       - name: Install Playwright Chromium
         if: matrix.suite != 'quality'
-        run: pnpm exec playwright install --with-deps --only-shell chromium
+        run: pnpm exec playwright install --only-shell chromium
 
       - name: Run browser tests
         if: matrix.suite == 'root'
