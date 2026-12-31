@@ -1,21 +1,29 @@
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { skyAt, type Hemisphere } from "./utils/sky";
+import {
+  detectHemisphere,
+  type HemispherePreference,
+} from "./utils/hemisphere";
+import { skyAt } from "./utils/sky";
 import { loadSkyPreferences, saveSkyPreferences } from "./utils/storage";
 
 const preferenceKey = "daymark:hemisphere";
 
 export function useSky() {
-  const hemisphere = ref<Hemisphere>("north");
+  const hemisphere = ref<HemispherePreference>("auto");
+  const autoHemisphere = ref(detectHemisphere());
   const preview = ref(loadSkyPreferences());
   let timer: number;
   let night = false;
 
   function refresh() {
     const root = document.documentElement;
+    autoHemisphere.value = detectHemisphere();
+    const currentHemisphere =
+      hemisphere.value === "auto" ? autoHemisphere.value : hemisphere.value;
     const {
       colors: [sky, air, horizon, glow],
       nightAmount,
-    } = skyAt(new Date(), hemisphere.value, preview.value);
+    } = skyAt(new Date(), currentHemisphere, preview.value);
     root.style.setProperty("--sky", sky);
     root.style.setProperty("--air", air);
     root.style.setProperty("--horizon", horizon);
@@ -50,8 +58,8 @@ export function useSky() {
 
   onMounted(() => {
     try {
-      if (localStorage.getItem(preferenceKey) === "south")
-        hemisphere.value = "south";
+      const saved = localStorage.getItem(preferenceKey);
+      if (saved === "north" || saved === "south") hemisphere.value = saved;
     } catch {
       // Local preferences are optional.
     }
@@ -76,5 +84,5 @@ export function useSky() {
     document.removeEventListener("visibilitychange", refresh);
     window.removeEventListener("pageshow", refresh);
   });
-  return { hemisphere, preview };
+  return { hemisphere, autoHemisphere, preview };
 }

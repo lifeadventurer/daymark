@@ -175,24 +175,45 @@ test("traps settings focus and restores focus on close", async ({ page }) => {
   await expect(settingsButton).toBeFocused();
 });
 
-test("changing hemispheres updates the sky and persists across reloads", async ({
-  page,
-}) => {
-  await page.clock.install({ time: new Date(2026, 0, 1, 12) });
-  await page.reload();
-  const sky = page.locator('meta[name="theme-color"]');
-  const north = await sky.getAttribute("content");
-  await page.getByRole("button", { name: "Open settings" }).click();
-  await page.getByRole("tab", { name: "Sky" }).click();
-  await page.getByLabel("Hemisphere").selectOption("south");
-  const south = await sky.getAttribute("content");
-  expect(south).not.toBe(north);
-  await page.reload();
-  expect(await sky.getAttribute("content")).toBe(south);
-  await page.getByRole("button", { name: "Open settings" }).click();
-  await page.getByRole("tab", { name: "Sky" }).click();
-  await expect(page.getByLabel("Hemisphere")).toHaveValue("south");
-});
+for (const [timezoneId, detected, override] of [
+  ["Asia/Taipei", "north", "south"],
+  ["Australia/Perth", "south", "north"],
+]) {
+  test.describe(timezoneId, () => {
+    test.use({ timezoneId });
+
+    test("detects the hemisphere and remembers manual and Auto choices", async ({
+      page,
+    }) => {
+      await page.clock.install({ time: new Date("2026-01-01T04:00:00Z") });
+      await page.reload();
+      const sky = page.locator('meta[name="theme-color"]');
+      const openSky = async () => {
+        await page.getByRole("button", { name: "Open settings" }).click();
+        await page.getByRole("tab", { name: "Sky" }).click();
+      };
+      const hemisphere = page.getByLabel("Hemisphere");
+      const original = await sky.getAttribute("content");
+      await openSky();
+      await expect(hemisphere).toHaveValue("auto");
+      await expect(hemisphere.locator("option:checked")).toHaveText(
+        `Auto (${detected})`,
+      );
+      await hemisphere.selectOption(override);
+      const manual = await sky.getAttribute("content");
+      expect(manual).not.toBe(original);
+      await page.reload();
+      expect(await sky.getAttribute("content")).toBe(manual);
+      await openSky();
+      await expect(hemisphere).toHaveValue(override);
+      await hemisphere.selectOption("auto");
+      await page.reload();
+      expect(await sky.getAttribute("content")).toBe(original);
+      await openSky();
+      await expect(hemisphere).toHaveValue("auto");
+    });
+  });
+}
 
 test("sky choices and returning to Auto survive reloads without changing the puzzle", async ({
   page,
@@ -209,7 +230,7 @@ test("sky choices and returning to Auto survive reloads without changing the puz
   await settings.click();
   await skyTab.click();
   await expect(auto).toHaveCount(2);
-  await page.getByRole("radio", { name: "Summer" }).check();
+  await page.getByRole("radio", { name: "Spring" }).check();
   await expect(auto).toHaveCount(1);
   expect(await sky.getAttribute("content")).not.toBe(original);
   await page.getByRole("radio", { name: "Night" }).check();
@@ -219,13 +240,13 @@ test("sky choices and returning to Auto survive reloads without changing the puz
   await expect(root).toHaveCSS("color-scheme", "dark");
   await expect(piece).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Choose puzzle date")).toHaveValue("2026-08-08");
-  const summerNight = await sky.getAttribute("content");
+  const springNight = await sky.getAttribute("content");
   await page.reload();
   await expect(root).toHaveCSS("color-scheme", "dark");
-  expect(await sky.getAttribute("content")).toBe(summerNight);
+  expect(await sky.getAttribute("content")).toBe(springNight);
   await settings.click();
   await expect(skyTab).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("radio", { name: "Summer" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Spring" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "Night" })).toBeChecked();
   await page
     .getByRole("group", { name: "Time of day" })
@@ -234,7 +255,7 @@ test("sky choices and returning to Auto survive reloads without changing the puz
   await page.reload();
   await expect(root).not.toHaveCSS("color-scheme", "dark");
   await settings.click();
-  await expect(page.getByRole("radio", { name: "Summer" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Spring" })).toBeChecked();
   await expect(auto).toHaveCount(1);
   await page.getByRole("button", { name: "Back to auto" }).click();
   await expect(auto).toHaveCount(2);

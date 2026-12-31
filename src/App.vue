@@ -1154,7 +1154,7 @@ function loadPuzzleForDate(
 
 loadPuzzleForDate(dateContext.value.isoDate);
 
-const { hemisphere, preview } = useSky();
+const { hemisphere, autoHemisphere, preview } = useSky();
 const previewingSky = computed(
   () => preview.value.season !== "auto" || preview.value.phase !== "auto",
 );
@@ -1423,6 +1423,7 @@ onBeforeUnmount(() => {
       v-if="settingsOpen"
       v-model:hemisphere="hemisphere"
       v-model:preview="preview"
+      :auto-hemisphere="autoHemisphere"
       :initial-tab="settingsTab"
       @close="closeSettings"
     >

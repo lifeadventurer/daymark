@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import type { HemispherePreference } from "../utils/hemisphere";
 import {
   phaseLabels,
   seasonLabels,
@@ -7,12 +8,15 @@ import {
   type SkyPreview,
 } from "../utils/sky";
 
-const hemisphere = defineModel<Hemisphere>("hemisphere", { required: true });
+const hemisphere = defineModel<HemispherePreference>("hemisphere", {
+  required: true,
+});
 const preview = defineModel<SkyPreview>("preview", { required: true });
 type SettingsTab = "general" | "sky" | "shortcuts";
 
 const props = withDefaults(
   defineProps<{
+    autoHemisphere: Hemisphere;
     initialTab?: SettingsTab;
   }>(),
   {
@@ -212,12 +216,13 @@ function trapFocus(event: KeyboardEvent) {
           </div>
         </fieldset>
         <p>
-          Auto follows your local date and time. This browser remembers your
-          choices.
+          Auto follows your local date, time and time zone. This browser
+          remembers your choices.
         </p>
         <label class="season-setting">
           <span>Hemisphere</span>
           <select v-model="hemisphere">
+            <option value="auto">Auto ({{ autoHemisphere }})</option>
             <option value="north">Northern hemisphere</option>
             <option value="south">Southern hemisphere</option>
           </select>
