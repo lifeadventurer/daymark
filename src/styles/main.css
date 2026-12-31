@@ -42,8 +42,14 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse 70% 56% at 85% 100%, #ffdfc2a6, transparent),
-    linear-gradient(175deg, var(--sky), #deebf8 42%, #f3f2f5 72%, #fae8df);
+    radial-gradient(ellipse 70% 56% at 85% 100%, var(--glow), transparent),
+    linear-gradient(
+      175deg,
+      var(--sky),
+      var(--air) 42%,
+      var(--haze) 72%,
+      var(--horizon)
+    );
 }
 button,
 input {
@@ -114,7 +120,7 @@ button {
   transition: background 160ms;
 }
 .pentomino-facts-trigger span {
-  filter: brightness(0.56) saturate(1.4);
+  filter: brightness(calc(0.52 - 0.16 * var(--night))) saturate(1.55);
 }
 .pentomino-facts-trigger span:nth-child(4),
 .pentomino-facts-trigger span:nth-child(7) {
@@ -417,6 +423,7 @@ button {
   stroke-width: 0.05;
 }
 .side-panel {
+  --muted: color-mix(in srgb, #52667e, var(--ink) calc(68% * var(--night)));
   min-width: 0;
 }
 .development-controls {

@@ -50,6 +50,26 @@ async function getPieceCells(piece: Locator) {
   );
 }
 
+test("the local sky changes without resetting a puzzle on another date", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date(2026, 0, 1, 12) });
+  await page.goto("?date=2026-08-08&difficulty=hard&board=31-6");
+  const piece = await selectFirstPiece(page);
+  const sky = () =>
+    page.locator('meta[name="theme-color"]').getAttribute("content");
+  const noon = await sky();
+  const background = () =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundImage);
+  const noonBackground = await background();
+  expect(noonBackground).toContain("linear-gradient");
+  await page.clock.fastForward("06:00:00");
+  expect(await sky()).not.toBe(noon);
+  expect(await background()).not.toBe(noonBackground);
+  await expect(page.getByLabel("Choose puzzle date")).toHaveValue("2026-08-08");
+  await expect(piece).toHaveAttribute("aria-pressed", "true");
+});
+
 test("places a piece and restores it from local storage", async ({ page }) => {
   const piece = await selectFirstPiece(page);
   await placeSelectedPiece(page);
