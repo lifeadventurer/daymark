@@ -7,23 +7,16 @@ import type {
   BoardCell,
   BoardDefinition,
   GridPoint,
-  PieceDefinition,
-  PiecePlacement,
+  RenderedPiece,
 } from "../engine/types";
-
-interface BoardPiece {
-  piece: PieceDefinition;
-  placement: PiecePlacement;
-  color: string;
-}
 
 const props = defineProps<{
   board: BoardDefinition;
   targetDate: number;
   monthName: string;
   dateValue: string;
-  placedPieces: BoardPiece[];
-  preview: BoardPiece | null;
+  placedPieces: RenderedPiece[];
+  preview: RenderedPiece | null;
   previewValid: boolean;
   selectedPieceId: string | null;
 }>();
@@ -69,7 +62,7 @@ const viewBox = computed(
     `${viewport.value.x} ${viewport.value.y} ${viewport.value.width} ${viewport.value.height}`,
 );
 
-function placementCells(boardPiece: BoardPiece) {
+function placementCells(boardPiece: RenderedPiece) {
   return getPlacementCells(boardPiece.piece, boardPiece.placement);
 }
 

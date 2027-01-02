@@ -41,7 +41,7 @@ import {
   isBoardStateLegal,
   isPlacementLegal,
 } from "./engine/placement";
-import type { GridPoint, PiecePlacement } from "./engine/types";
+import type { GridPoint, PiecePlacement, RenderedPiece } from "./engine/types";
 import { dateFromInputValue, getDateContext } from "./utils/date";
 import { useSky } from "./useSky";
 import { useInstall } from "./pwa/useInstall";
@@ -313,12 +313,6 @@ const boardStatus = computed(() => {
     ? `${placedPieces.value.length} of ${pieceLimit.value} placed`
     : "Ready to arrange";
 });
-
-interface RenderedPiece {
-  piece: (typeof pieceDefinitions)[number];
-  placement: PiecePlacement;
-  color: string;
-}
 
 function clearPuzzleState() {
   selectedPieceId.value = null;
@@ -1384,7 +1378,7 @@ onBeforeUnmount(() => {
             v-if="completed && !draggingPieceId && !solutionRevealed"
             class="share-result"
           >
-            <div class="share-result__actions">
+            <div :key="shareResultUrl" class="share-result__actions">
               <button
                 class="share-result__button"
                 type="button"
@@ -1396,7 +1390,6 @@ onBeforeUnmount(() => {
                 {{ shareButtonLabel }}
               </button>
               <CopyResultImage
-                :key="shareResultUrl"
                 :board="calendarBoard"
                 :date="dateContext"
                 :stats="resultStats(currentDifficulty.label, moveCount)"
@@ -1411,6 +1404,12 @@ onBeforeUnmount(() => {
               >
                 {{ solutionButtonLabel }}
               </button>
+              <CopyResultImage
+                :board="calendarBoard"
+                :date="dateContext"
+                :stats="resultStats(currentDifficulty.label, moveCount)"
+                :solution="placedPieces"
+              />
             </div>
             <p
               v-if="shareStatusMessage"

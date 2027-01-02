@@ -1,13 +1,21 @@
 import { getBoardBounds } from "../engine/board";
-import type { BoardDefinition } from "../engine/types";
+import { getPlacementCells } from "../engine/placement";
+import type { BoardDefinition, RenderedPiece } from "../engine/types";
 import type { DateContext } from "./date";
 
-// Use only the calendar outline, never the solution's piece positions.
 export async function createResultImage(
   board: BoardDefinition,
   date: DateContext,
   stats: string,
+  solution?: RenderedPiece[],
 ): Promise<Blob> {
+  // Only the solution button supplies placements. Capture them before awaiting fonts.
+  const colors = new Map<string, string>();
+  for (const { piece, placement, color } of solution ?? []) {
+    for (const { x, y } of getPlacementCells(piece, placement)) {
+      colors.set(`${x},${y}`, color);
+    }
+  }
   await document.fonts.ready;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 960;
@@ -53,7 +61,9 @@ export async function createResultImage(
     const x = 240 + (cell.x - minX - columns / 2) * step;
     const y = 264 + (cell.y - minY - rows / 2) * step;
     const target = cell.date === date.dateNumber;
-    ctx.fillStyle = target ? color("--target") : tiles;
+    ctx.fillStyle = target
+      ? color("--target")
+      : (colors.get(`${cell.x},${cell.y}`) ?? tiles);
     ctx.beginPath();
     ctx.roundRect(x + 2, y + 2, step - 4, step - 4, 7);
     ctx.fill();
@@ -65,7 +75,7 @@ export async function createResultImage(
   }
   ctx.fillStyle = color("--text");
   ctx.font = "500 18px system-ui";
-  ctx.fillText("Solved · " + stats, 240, 435, 400);
+  ctx.fillText((solution ? "Solution · " : "Solved · ") + stats, 240, 435, 400);
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("PNG unavailable"))),

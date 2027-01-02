@@ -612,8 +612,9 @@ button {
   margin-top: 16px;
 }
 .share-result__actions {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr) auto;
   gap: 8px;
 }
 .share-result__actions > button {
@@ -1153,12 +1154,9 @@ kbd {
   line-height: 1.1;
   white-space: nowrap;
 }
-@container (max-width: 319px) {
+@container (width < 400px) {
   .share-result__actions {
     grid-template-columns: 1fr auto;
-  }
-  .share-result__actions > :last-child {
-    grid-column: 1 / -1;
   }
 }
 .piece-controls,

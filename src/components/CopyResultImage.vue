@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import type { BoardDefinition } from "../engine/types";
+import type { BoardDefinition, RenderedPiece } from "../engine/types";
 import type { DateContext } from "../utils/date";
 import { createResultImage } from "../utils/resultImage";
 
@@ -8,19 +8,24 @@ const props = defineProps<{
   board: BoardDefinition;
   date: DateContext;
   stats: string;
+  solution?: RenderedPiece[];
 }>();
 const download = ref(
   !navigator.clipboard?.write || typeof ClipboardItem === "undefined",
 );
-const label = computed(() =>
-  download.value ? "Download result image" : "Copy result image",
+const label = computed(
+  () =>
+    `${download.value ? "Download" : "Copy"} ${props.solution ? "solution" : "result"} image`,
 );
 const busy = ref(false);
 const status = ref<"copied" | "downloaded" | "blocked" | "error">();
+const succeeded = computed(
+  () => status.value === "copied" || status.value === "downloaded",
+);
 const messages = {
   copied: "Image copied",
   downloaded: "Download started",
-  blocked: "Copy unavailable. Tap to download.",
+  blocked: "Tap again to download",
   error: "Couldn’t save image",
 };
 watch(status, (value, _, onCleanup) => {
@@ -34,11 +39,16 @@ watch(status, (value, _, onCleanup) => {
 async function saveImage() {
   busy.value = true;
   status.value = undefined;
-  const png = createResultImage(props.board, props.date, props.stats);
+  const png = createResultImage(
+    props.board,
+    props.date,
+    props.stats,
+    props.solution,
+  );
   try {
     if (download.value) {
       const link = document.createElement("a");
-      link.download = `daymark-${props.date.isoDate}.png`;
+      link.download = `daymark-${props.solution ? "solution-" : ""}${props.date.isoDate}.png`;
       const url = URL.createObjectURL(await png);
       link.href = url;
       link.click();
@@ -77,7 +87,7 @@ async function saveImage() {
       @click="saveImage"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" class="piece-control-icon">
-        <path v-if="status === 'copied'" d="m4 12 5 5L20 6" />
+        <path v-if="succeeded" d="m4 12 5 5L20 6" />
         <path v-else-if="download" d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
         <g v-else>
           <rect x="6" y="6" width="15" height="15" rx="3" />
@@ -88,15 +98,17 @@ async function saveImage() {
     </button>
     <span
       role="status"
-      :class="status === 'copied' ? 'sr-only' : 'image-action__message'"
+      :class="succeeded ? 'sr-only' : 'image-action__message'"
       >{{ status ? messages[status] : "" }}</span
     >
   </div>
 </template>
 
 <style scoped>
-.image-action {
-  position: relative;
+@container (min-width: 400px) {
+  .image-action {
+    position: relative;
+  }
 }
 .image-action button {
   height: 100%;
@@ -108,23 +120,15 @@ async function saveImage() {
 }
 .image-action__message:not(:empty) {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 0;
   bottom: calc(100% + 6px);
-  width: max-content;
-  max-width: 220px;
+  width: min(180px, 100cqw);
+  font-size: 14px;
+  text-align: center;
   padding: 6px 10px;
   border-radius: 8px;
   background: var(--ink);
   color: var(--paper);
   pointer-events: none;
-}
-@container (max-width: 319px) {
-  .image-action__message:not(:empty) {
-    left: auto;
-    right: 0;
-    transform: none;
-    max-width: 100cqw;
-  }
 }
 </style>

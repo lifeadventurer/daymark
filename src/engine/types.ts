@@ -27,4 +27,10 @@ export interface PiecePlacement {
   origin: GridPoint;
 }
 
+export interface RenderedPiece {
+  piece: PieceDefinition;
+  placement: PiecePlacement;
+  color: string;
+}
+
 export type Orientation = GridPoint[];
