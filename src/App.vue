@@ -8,6 +8,7 @@ import {
   ref,
 } from "vue";
 import CalendarHeading from "./components/CalendarHeading.vue";
+import CopyResultImage from "./components/CopyResultImage.vue";
 import DaymarkMark from "./components/DaymarkMark.vue";
 import PentominoFactsModal from "./components/PentominoFactsModal.vue";
 import SettingsModal from "./components/SettingsModal.vue";
@@ -58,6 +59,7 @@ import {
   createPuzzleShareUrl,
   parsePuzzleShareParameters,
   parsePuzzleSolutionShareParameters,
+  resultStats,
   type SharedSolutionPlacement,
 } from "./utils/share";
 
@@ -1393,6 +1395,12 @@ onBeforeUnmount(() => {
               >
                 {{ shareButtonLabel }}
               </button>
+              <CopyResultImage
+                :key="shareResultUrl"
+                :board="calendarBoard"
+                :date="dateContext"
+                :stats="resultStats(currentDifficulty.label, moveCount)"
+              />
               <button
                 class="share-result__button share-result__button--secondary"
                 type="button"

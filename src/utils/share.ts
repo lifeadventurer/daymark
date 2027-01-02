@@ -131,8 +131,12 @@ export function createPuzzleShareSummary(
   difficultyLabel: string,
   moveCount: number,
 ): string {
+  return `Daymark — ${dateLabel}\n${resultStats(difficultyLabel, moveCount)}`;
+}
+
+export function resultStats(difficultyLabel: string, moveCount: number) {
   const moveLabel = moveCount === 1 ? "move" : "moves";
-  return `Daymark — ${dateLabel}\n${difficultyLabel} · ${moveCount} ${moveLabel}`;
+  return `${difficultyLabel} · ${moveCount} ${moveLabel}`;
 }
 
 export function createPuzzleSolutionShareSummary(

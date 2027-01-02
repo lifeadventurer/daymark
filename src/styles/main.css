@@ -608,12 +608,17 @@ button {
   color: var(--coral-dark);
 }
 .share-result {
+  container-type: inline-size;
   margin-top: 16px;
 }
 .share-result__actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr);
   gap: 8px;
+}
+.share-result__actions > button {
+  min-height: 44px;
+  padding-inline: 8px;
 }
 .solution-prompt button,
 .share-result__button {
@@ -1148,9 +1153,12 @@ kbd {
   line-height: 1.1;
   white-space: nowrap;
 }
-@media (max-width: 500px) {
+@container (max-width: 319px) {
   .share-result__actions {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr auto;
+  }
+  .share-result__actions > :last-child {
+    grid-column: 1 / -1;
   }
 }
 .piece-controls,
