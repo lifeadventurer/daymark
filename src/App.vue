@@ -944,6 +944,16 @@ function handlePointerMove(event: PointerEvent) {
   if (!draggedPiece.value || !boardRef.value) return;
   event.preventDefault();
 
+  // A small wobble while tapping a placed piece should only select it.
+  const start = dragPointer.value;
+  if (
+    event.pointerType === "touch" &&
+    !dragMoved.value &&
+    start &&
+    Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8
+  )
+    return;
+
   dragPointer.value = { x: event.clientX, y: event.clientY };
   dragMoved.value = true;
   const point = boardRef.value.getGridPointFromClient(
@@ -981,12 +991,12 @@ function preventTouchMove(event: TouchEvent) {
   if (draggingPieceId.value) event.preventDefault();
 }
 
-function endDrag(_event?: PointerEvent, restorePlacedPiece = false) {
+function endDrag(_event?: PointerEvent, cancelled = false) {
   if (!draggingPieceId.value) return;
 
   const piece = draggedPiece.value;
   const placedSuccessfully =
-    piece && dragMoved.value && previewPlacement.value && previewValid.value;
+    !cancelled && dragMoved.value && previewValid.value;
   if (placedSuccessfully && piece && previewPlacement.value) {
     placedPieces.value = [
       ...placedPieces.value,
@@ -1003,10 +1013,7 @@ function endDrag(_event?: PointerEvent, restorePlacedPiece = false) {
     };
     selectedPieceId.value = null;
     void nextTick(() => boardRef.value?.focusPlacedPiece(piece.id));
-  } else if (
-    dragReturn.value &&
-    (restorePlacedPiece || !dragOutsideBoard.value)
-  ) {
+  } else if (dragReturn.value && (cancelled || !dragOutsideBoard.value)) {
     const restored = [...placedPieces.value];
     restored.splice(dragReturn.value.index, 0, dragReturn.value.piece);
     placedPieces.value = restored;
@@ -1177,7 +1184,7 @@ onBeforeUnmount(() => {
 <template>
   <main class="app-shell">
     <div
-      v-if="dragOutsideBoard && draggedPiece && dragPointer"
+      v-if="dragMoved && dragOutsideBoard && draggedPiece && dragPointer"
       class="drag-ghost"
       :style="dragGhostStyle"
       aria-hidden="true"

@@ -74,7 +74,7 @@ const emit = defineEmits<{
       @reset="emit('reset')"
     />
     <p v-if="canPlaceMore" class="tray__hint">
-      Drag a piece onto the calendar, or select it and tap a date.
+      Tap a piece, then a date, or drag it into place.
     </p>
   </section>
 </template>

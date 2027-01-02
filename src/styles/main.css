@@ -1462,6 +1462,85 @@ kbd {
     margin-top: 12px;
   }
 }
+@media (max-width: 880px) and (orientation: portrait) {
+  /* Let the header and difficulty scroll away together, leaving the board
+     and the entire tray next to each other without a sticky overlay. */
+  .puzzle-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 0 6px;
+  }
+  .side-panel {
+    display: contents;
+  }
+  .solution-prompt {
+    order: -2;
+    margin: 0;
+  }
+  .difficulty-picker {
+    order: -1;
+    margin: 0;
+  }
+  .difficulty-picker__options,
+  .share-result {
+    margin: 0;
+  }
+  .board-column {
+    position: relative;
+    top: auto;
+  }
+  .board-shell {
+    padding: 8px 10px;
+  }
+  .board-heading {
+    margin-bottom: 4px;
+  }
+  .board-goal {
+    margin-top: 4px;
+  }
+  .piece-controls--mobile {
+    padding-block: 6px;
+  }
+  .piece-controls--mobile .piece-controls__buttons button {
+    width: 44px;
+  }
+  .piece-controls--mobile button {
+    height: 44px;
+  }
+  .piece-grid {
+    --gap: 6px;
+  }
+  .piece-grid--dense {
+    --columns: 5;
+  }
+  .piece-grid:has(> :nth-child(16)) {
+    --columns: 6;
+    --gap: 4px;
+  }
+  .piece-grid .piece-tile {
+    height: clamp(48px, 8.5svh, 80px);
+    padding: 3px;
+  }
+  .tray__heading {
+    margin-bottom: 4px;
+  }
+  .tray__hint {
+    margin-top: 6px;
+  }
+  .board-column--complete + .side-panel .piece-grid {
+    display: none;
+  }
+}
+@media (max-width: 340px) and (orientation: portrait) {
+  .piece-controls--mobile .piece-controls__reset span {
+    display: none;
+  }
+  .piece-controls--mobile .piece-controls__reset {
+    width: 44px;
+  }
+}
 @media (max-width: 359px) {
   .piece-controls--mobile {
     padding-inline: 9px;
