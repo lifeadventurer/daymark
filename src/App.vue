@@ -43,6 +43,7 @@ import {
 import type { GridPoint, PiecePlacement } from "./engine/types";
 import { dateFromInputValue, getDateContext } from "./utils/date";
 import { useSky } from "./useSky";
+import { useInstall } from "./pwa/useInstall";
 import {
   getPuzzleRecordKey,
   getSavedPuzzleRecord,
@@ -1162,6 +1163,7 @@ function loadPuzzleForDate(
 loadPuzzleForDate(dateContext.value.isoDate);
 
 const { hemisphere, autoHemisphere, preview } = useSky();
+const { prompt: installPrompt, install, showIPhoneHint } = useInstall();
 const previewingSky = computed(
   () => preview.value.season !== "auto" || preview.value.phase !== "auto",
 );
@@ -1434,6 +1436,20 @@ onBeforeUnmount(() => {
       :initial-tab="settingsTab"
       @close="closeSettings"
     >
+      <button
+        v-if="installPrompt"
+        type="button"
+        class="install-button"
+        @click="install"
+      >
+        Install Daymark
+      </button>
+      <p v-else-if="showIPhoneHint" class="install-hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 9H5v12h14V9h-3M12 15V2m-4 4 4-4 4 4" />
+        </svg>
+        Share → Add to Home Screen
+      </p>
       <div
         v-if="DevelopmentScenarioPicker && applyDevelopmentScenario"
         class="development-controls"
